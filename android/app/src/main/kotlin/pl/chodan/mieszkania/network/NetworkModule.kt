@@ -1,0 +1,80 @@
+package pl.chodan.mieszkania.network
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.providers.BearerTokens
+import io.ktor.client.plugins.auth.providers.bearer
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.logging.ANDROID
+import io.ktor.client.statement.request
+import io.ktor.http.HttpHeaders
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import pl.chodan.mieszkania.BuildConfig
+import pl.chodan.mieszkania.api.apis.ApartmentsApi
+import pl.chodan.mieszkania.auth.AuthRepository
+import javax.inject.Singleton
+
+internal val apiJson = Json {
+    ignoreUnknownKeys = true
+    explicitNulls = false
+}
+
+internal fun HttpClientConfig<*>.installTimeouts() {
+    install(HttpTimeout) {
+        connectTimeoutMillis = 10_000
+        requestTimeoutMillis = 15_000
+    }
+}
+
+/** A missing token ends the call before it is sent; [apiCall] reports it as an expired session. */
+fun apiHttpClient(engine: HttpClientEngine, authRepository: AuthRepository): HttpClient = HttpClient(engine) {
+    expectSuccess = false
+    installTimeouts()
+    install(ContentNegotiation) {
+        json(apiJson)
+    }
+    install(Auth) {
+        bearer {
+            cacheTokens = false
+            loadTokens { BearerTokens(authRepository.accessToken() ?: throw NoSessionException(), null) }
+            // Without token caching oldTokens is a fresh load, so the rejected token is read from the failed request.
+            refreshTokens {
+                val rejectedAccessToken = response.request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
+                authRepository.refreshAccessToken(rejectedAccessToken)?.let { BearerTokens(it, null) }
+            }
+        }
+    }
+    if (BuildConfig.DEBUG) {
+        install(Logging) {
+            logger = Logger.ANDROID
+            level = LogLevel.HEADERS
+            sanitizeHeader { HttpHeaders.Authorization == it }
+        }
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideHttpClient(authRepository: AuthRepository): HttpClient = apiHttpClient(OkHttp.create(), authRepository)
+
+    @Provides
+    @Singleton
+    fun provideApartmentsApi(httpClient: HttpClient): ApartmentsApi =
+        ApartmentsApi(BuildConfig.API_BASE_URL, httpClient)
+}

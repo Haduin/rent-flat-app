@@ -23,10 +23,10 @@ Located in `.maister/docs/project/`
 *Not initialized for this project.* Roadmap documentation was skipped during setup. If needed later, add it manually using the docs-manager skill.
 
 ### Tech Stack (`project/tech-stack.md`)
-Kotlin/Ktor + Exposed REST backend (Koin DI, PostgreSQL, Keycloak/JWT auth) paired with a React/TypeScript SPA frontend (Vite, PrimeReact, Tailwind, Redux Toolkit, React Query, OpenAPI-generated API client). Covers backend/frontend/infrastructure choices with rationale and known gaps (no CI/CD, integration-test-heavy coverage, incomplete production compose setup).
+Kotlin/Ktor + Exposed REST backend (Koin DI, PostgreSQL, Keycloak 26.8.2/JWT auth) paired with a React/TypeScript SPA frontend (Vite, PrimeReact, Tailwind, React Query, oidc-spa auth without Redux, OpenAPI-generated API client) and a debug-only Android demo client (AGP 9.5.1, Kotlin 2.4.21, Jetpack Compose, Hilt, Navigation 3, Ktor 3.6.1 with an openapi-generator `multiplatform` client, in-app Keycloak password login, Keystore-encrypted DataStore). Covers backend/frontend/Android/infrastructure choices with rationale and known gaps (no CI/CD, integration-test-heavy coverage, incomplete production compose setup).
 
 ### Architecture (`project/architecture.md`)
-Two-tier web app: feature-modularized Ktor backend (`model/<feature>/{database,dto,service,routing}` following Routing → Service → Database) and a component-based React SPA mirroring backend feature boundaries, both fronted by Keycloak OIDC/JWT auth. Documents cross-cutting concerns (Application.kt, Module.kt, DatabaseProvider, Koin AppModule), the in-progress flat-to-feature-module migration on branch `dodawania-kosztow`, and known architectural gaps (no ADRs, no CI/CD, thin unit-test coverage).
+One REST backend with two clients: feature-modularized Ktor backend (`model/<feature>/{database,dto,service,routing}` following Routing → Service → Database), a component-based React SPA mirroring backend feature boundaries (oidc-spa auth, React Query, no Redux), and a native debug-only Android demo (`android/`, Compose + Hilt + Navigation 3, generated Ktor client, in-app password login as a debug compromise), all sharing one Keycloak OIDC/JWT issuer. Documents cross-cutting concerns (Application.kt, Module.kt, DatabaseProvider, Koin AppModule), the in-progress flat-to-feature-module migration on branch `dodawania-kosztow`, and known architectural gaps (no ADRs, no CI/CD, thin unit-test coverage).
 
 ---
 
@@ -55,7 +55,7 @@ Prefer self-explanatory code over comments, comment sparingly and only where log
 Build only methods/classes/functions that are actually called, ensure every method has a caller or clear readability purpose, delete unused exploration artifacts, avoid future stubs and placeholder "for extensibility" code, skip speculative abstractions (factories/strategies/adapters) without immediate need, and review for unused code before committing.
 
 #### Release Process (`standards/global/release-process.md`)
-Semantic Versioning (MAJOR.MINOR.PATCH) for releases, a pre-release checklist (bump package.json version, check environment configuration/variables), and a shared Docker-based release pipeline for backend and frontend (build production artifact, build/tag/push a Docker image to Docker Hub under `haduin/mieszkania-backend` and `haduin/mieszkania-frontend`).
+Semantic Versioning (MAJOR.MINOR.PATCH) for releases, a pre-release checklist (bump package.json version, check environment configuration/variables), and a shared Docker-based release pipeline for backend and frontend (build production artifact, build/tag/push a Docker image to Docker Hub under `haduin/mieszkania-backend` and `haduin/mieszkania-frontend`); the Android app is debug-only via ADB with no release pipeline.
 
 #### Tooling (`standards/global/tooling.md`)
 pnpm as the required frontend package manager (locked via pnpm-lock.yaml, no npm/yarn lockfiles), including in the Docker build stage which installs pnpm globally and runs a frozen-lockfile install.

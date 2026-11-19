@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mieszkania</string>
+    <string name="startup_loading">Wczytywanie</string>
+
+    <string name="login_title">Mieszkania</string>
+    <string name="login_subtitle">Twoje mieszkania i pokoje w telefonie. Zaloguj się kontem, którego używasz w aplikacji webowej.</string>
+    <string name="login_button">Zaloguj się</string>
+    <string name="login_button_in_progress">Logowanie…</string>
+    <string name="login_username_label">Login</string>
+    <string name="login_password_label">Hasło</string>
+    <string name="login_username_required">Podaj login.</string>
+    <string name="login_password_required">Podaj hasło.</string>
+    <string name="login_show_password">Pokaż hasło</string>
+    <string name="login_hide_password">Ukryj hasło</string>
+    <string name="login_invalid_credentials">Nieprawidłowy login lub hasło.</string>
+    <string name="login_error_title">Logowanie nie powiodło się.</string>
+    <string name="login_session_expired">Sesja wygasła, zaloguj się ponownie.</string>
+
+    <string name="logout">Wyloguj</string>
+    <string name="apartments_title">Mieszkania</string>
+    <string name="rooms_label">Pokoje</string>
+    <string name="apartments_empty">Nie masz jeszcze żadnego mieszkania. Dodasz je w aplikacji webowej, w sekcji Mieszkania.</string>
+    <string name="apartment_no_rooms">To mieszkanie nie ma jeszcze pokoi.</string>
+    <string name="apartments_loading">Wczytywanie mieszkań</string>
+    <string name="network_error">Brak połączenia z serwerem.</string>
+    <string name="network_error_hint">Sprawdź, czy backend działa i czy tunel adb reverse jest aktywny.</string>
+    <string name="apartments_load_failed">Nie udało się wczytać mieszkań.</string>
+    <string name="retry">Spróbuj ponownie</string>
+
+    <string name="logout_dialog_title">Wylogowanie</string>
+    <string name="logout_dialog_text">Czy na pewno chcesz się wylogować?</string>
+    <string name="logout_dialog_dismiss">Nie</string>
+    <string name="logout_dialog_confirm">Wyloguj się</string>
+
+    <!-- Noun only: the count is rendered separately in Sora bold (Numbers Lead rule). -->
+    <string name="apartments_count_one">mieszkanie</string>
+    <string name="apartments_count_few">mieszkania</string>
+    <string name="apartments_count_many">mieszkań</string>
+    <string name="rooms_count_one">pokój</string>
+    <string name="rooms_count_few">pokoje</string>
+    <string name="rooms_count_many">pokoi</string>
+</resources>

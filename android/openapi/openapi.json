@@ -1,0 +1,3395 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Rental API",
+    "description" : "API for rental management",
+    "version" : "1.0.0"
+  },
+  "externalDocs" : {
+    "url" : "/"
+  },
+  "servers" : [ ],
+  "tags" : [ ],
+  "paths" : {
+    "/apartments" : {
+      "get" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Get all apartments with their rooms",
+        "operationId" : "getAllApartments",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns a list of apartments with their rooms",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ApartmentWithRooms"
+                  },
+                  "title" : "ArrayList<ApartmentWithRooms>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "post" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Create an apartment",
+        "operationId" : "createApartment",
+        "parameters" : [ ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveNameRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Apartment created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApartmentResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/apartments/{id}" : {
+      "put" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Rename an apartment",
+        "operationId" : "renameApartment",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Apartment id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveNameRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "APARTMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Renamed",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/apartments/{id}/rooms" : {
+      "post" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Add a room to an apartment",
+        "operationId" : "createRoom",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Apartment id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveNameRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "APARTMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Room created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RoomResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/apartments/{id}/rooms/{roomId}" : {
+      "put" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Rename a room",
+        "operationId" : "renameRoom",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Apartment id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        }, {
+          "name" : "roomId",
+          "in" : "path",
+          "description" : "Room id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveNameRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Renamed",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "delete" : {
+        "tags" : [ "Apartments" ],
+        "description" : "Delete a room that has no contracts, costs or cost templates",
+        "operationId" : "deleteRoom",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Apartment id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        }, {
+          "name" : "roomId",
+          "in" : "path",
+          "description" : "Room id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ROOM_IN_USE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Deleted",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/persons" : {
+      "get" : {
+        "tags" : [ "Persons" ],
+        "description" : "Get all persons",
+        "operationId" : "getAllPersons",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns all persons",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonDTO"
+                  },
+                  "title" : "ArrayList<PersonDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "post" : {
+        "tags" : [ "Persons" ],
+        "description" : "Create a new person",
+        "operationId" : "createPerson",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "New person payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatedPersonDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Person created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/persons/non-residents" : {
+      "get" : {
+        "tags" : [ "Persons" ],
+        "description" : "Get all non-resident persons",
+        "operationId" : "getNonResidentPersons",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns non-resident persons",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PersonDTO"
+                  },
+                  "title" : "ArrayList<PersonDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/persons/{id}" : {
+      "put" : {
+        "tags" : [ "Persons" ],
+        "description" : "Update a person",
+        "operationId" : "updatePerson",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Person id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "Person update payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePersonDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PERSON_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Updated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "delete" : {
+        "tags" : [ "Persons" ],
+        "description" : "Delete person by id",
+        "operationId" : "deletePerson",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Person id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PERSON_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PERSON_IN_USE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Deleted",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/rooms" : {
+      "get" : {
+        "tags" : [ "Rooms" ],
+        "description" : "Get all rooms with apartments",
+        "operationId" : "getAllRooms",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns rooms with apartment details",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoomWithApartmentDTO"
+                  },
+                  "title" : "ArrayList<RoomWithApartmentDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/rooms/non-occupied" : {
+      "get" : {
+        "tags" : [ "Rooms" ],
+        "description" : "Get non-occupied rooms between dates",
+        "operationId" : "getNonOccupiedRooms",
+        "parameters" : [ {
+          "name" : "startDate",
+          "in" : "query",
+          "description" : "Start date (YYYY-MM-DD)",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        }, {
+          "name" : "endDate",
+          "in" : "query",
+          "description" : "End date (YYYY-MM-DD)",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Returns available rooms between dates",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoomWithApartmentDTO"
+                  },
+                  "title" : "ArrayList<RoomWithApartmentDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/contracts" : {
+      "get" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Get all contracts with room and person details",
+        "operationId" : "getAllContracts",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns all contracts",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContractDTO"
+                  },
+                  "title" : "ArrayList<ContractDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "put" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Update contract details",
+        "operationId" : "updateContract",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Contract update details",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateContractDetails"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "CONTRACT_NOT_FOUND, ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "CONTRACT_TERMINATED, ROOM_OCCUPIED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Contract updated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "post" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Create a new contract",
+        "operationId" : "createContract",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "New contract details",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewContractDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PERSON_NOT_FOUND, ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "ROOM_OCCUPIED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Contract created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "delete" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Delete (finish) a contract",
+        "operationId" : "deleteContract",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Contract delete details",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeleteContractDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "CONTRACT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "CONTRACT_TERMINATED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Contract finished",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/contracts/{id}/history" : {
+      "get" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Get the change history (snapshots) of a contract, oldest first",
+        "operationId" : "getContractHistory",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Contract id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "CONTRACT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Returns the contract's change history",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ContractHistoryDTO"
+                  },
+                  "title" : "ArrayList<ContractHistoryDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/contracts/generateMonthlyPayments/{month}" : {
+      "post" : {
+        "tags" : [ "Contracts" ],
+        "description" : "Generate monthly payments for active contracts",
+        "operationId" : "generateMonthlyPayments",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "path",
+          "description" : "Month in format YYYY-MM",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Payments generated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments" : {
+      "get" : {
+        "tags" : [ "Payments" ],
+        "description" : "Get all payments",
+        "operationId" : "getAllPayments",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns all payments",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentDTO"
+                  },
+                  "title" : "ArrayList<PaymentDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments/{month}" : {
+      "get" : {
+        "tags" : [ "Payments" ],
+        "description" : "Get payments for given month with sorting",
+        "operationId" : "getPaymentsForMonth",
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "path",
+          "description" : "Month in format YYYY-MM",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        }, {
+          "name" : "sortField",
+          "in" : "query",
+          "description" : "Sort field (ID, PERSON, FLAT, DATE, AMOUNT, STATUS)",
+          "required" : false,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/PaymentSortableField"
+          }
+        }, {
+          "name" : "sortOrder",
+          "in" : "query",
+          "description" : "Sort order (ASC, DESC)",
+          "required" : false,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/SortOrder"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Payments for month",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentHistoryWithPersonDTO"
+                  },
+                  "title" : "ArrayList<PaymentHistoryWithPersonDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments/confirm" : {
+      "post" : {
+        "tags" : [ "Payments" ],
+        "description" : "Confirm a payment",
+        "operationId" : "confirmPayment",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Payment confirmation payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentConfirmationDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PAYMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAYMENT_NOT_CONFIRMABLE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Payment confirmed",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments/edit" : {
+      "put" : {
+        "tags" : [ "Payments" ],
+        "description" : "Edit a payment",
+        "operationId" : "editPayment",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Payment edit payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentEdit"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PAYMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAYMENT_NOT_EDITABLE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Payment updated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments/split" : {
+      "post" : {
+        "tags" : [ "Payments" ],
+        "description" : "Record a partial (split) payment towards a payment's due amount",
+        "operationId" : "splitPayment",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Split payment payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentSplitDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PAYMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PAYMENT_NOT_SPLITTABLE, PAYMENT_OVERPAID",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Split payment recorded",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/payments/{id}/splits" : {
+      "get" : {
+        "tags" : [ "Payments" ],
+        "description" : "Get the recorded split payments (instalments) for a payment",
+        "operationId" : "getPaymentSplits",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Payment id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "PAYMENT_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Split payments for the given payment",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/PaymentSplitEntryDTO"
+                  },
+                  "title" : "ArrayList<PaymentSplitEntryDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expenses" : {
+      "get" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Get expenses with optional filters",
+        "operationId" : "getExpenses",
+        "parameters" : [ {
+          "name" : "yearMonth",
+          "in" : "query",
+          "description" : "Year and month in format YYYY-MM",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        }, {
+          "name" : "apartmentId",
+          "in" : "query",
+          "description" : "Filter by apartment id",
+          "required" : false,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        }, {
+          "name" : "roomId",
+          "in" : "query",
+          "description" : "Filter by room id",
+          "required" : false,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Returns list of expenses",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OperationalExpenseDTO"
+                  },
+                  "title" : "ArrayList<OperationalExpenseDTO>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "put" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Update an operational expense",
+        "operationId" : "updateExpense",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Expense update payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateOperationalExpenseDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "EXPENSE_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "EXPENSE_ALREADY_GENERATED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Expense updated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "post" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Create a new operational expense",
+        "operationId" : "createExpense",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Expense payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewOperationalExpenseDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "APARTMENT_NOT_FOUND, ROOM_NOT_FOUND, EXPENSE_TEMPLATE_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "EXPENSE_ALREADY_GENERATED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Expense created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expenses/confirm" : {
+      "post" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Confirm an operational expense as paid",
+        "operationId" : "confirmExpense",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Expense confirmation payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExpenseConfirmationDTO"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "EXPENSE_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "EXPENSE_NOT_CONFIRMABLE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Expense confirmed",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expenses/generate" : {
+      "post" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Generate monthly expenses based on templates",
+        "operationId" : "generateExpensesFromTemplates",
+        "parameters" : [ {
+          "name" : "yearMonth",
+          "in" : "query",
+          "description" : "Year and month in format YYYY-MM",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Expenses generated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expenses/{id}" : {
+      "delete" : {
+        "tags" : [ "Expenses" ],
+        "description" : "Delete an operational expense",
+        "operationId" : "deleteExpense",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "description" : "Expense id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "EXPENSE_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Expense deleted",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expense-template" : {
+      "get" : {
+        "tags" : [ "Expense templates" ],
+        "description" : "Get all expense templates",
+        "operationId" : "getExpenseTemplates",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Templates returned",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/OperationalExpenseTemplateResponse"
+                  },
+                  "title" : "ArrayList<OperationalExpenseTemplateResponse>"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "post" : {
+        "tags" : [ "Expense templates" ],
+        "description" : "Create a new expense template",
+        "operationId" : "createExpenseTemplate",
+        "parameters" : [ ],
+        "requestBody" : {
+          "description" : "Expense template payload",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddExpenseTemplateRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "APARTMENT_NOT_FOUND, ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "201" : {
+            "description" : "Template created",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/expense-template/{expenseTemplateId}" : {
+      "put" : {
+        "tags" : [ "Expense templates" ],
+        "description" : "Updates an existing expense template",
+        "operationId" : "updateExpenseTemplate",
+        "parameters" : [ {
+          "name" : "expenseTemplateId",
+          "in" : "path",
+          "description" : "Expense template id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateExpenseTemplate"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "EXPENSE_TEMPLATE_NOT_FOUND, APARTMENT_NOT_FOUND, ROOM_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "EXPENSE_TEMPLATE_INACTIVE",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Template updated",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "delete" : {
+        "tags" : [ "Expense templates" ],
+        "description" : "Deletes an existing expense template",
+        "operationId" : "deleteExpenseTemplate",
+        "parameters" : [ {
+          "name" : "expenseTemplateId",
+          "in" : "path",
+          "description" : "Expense template id",
+          "required" : true,
+          "deprecated" : false,
+          "explode" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        } ],
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "EXPENSE_TEMPLATE_NOT_FOUND",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Template deleted",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    },
+    "/statistics/apartments" : {
+      "get" : {
+        "tags" : [ "Statistics" ],
+        "description" : "Get aggregated per-apartment statistics (occupancy, rent, income, costs) plus a portfolio-wide overview",
+        "operationId" : "getApartmentsStatistics",
+        "parameters" : [ ],
+        "responses" : {
+          "200" : {
+            "description" : "Returns per-apartment statistics and an overall overview",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApartmentsStatisticsResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ErrorCode" : {
+        "type" : "string",
+        "enum" : [ "VALIDATION_FAILED", "INVALID_PAYLOAD", "UNAUTHORIZED", "INTERNAL_ERROR", "APARTMENT_NOT_FOUND", "ROOM_NOT_FOUND", "ROOM_IN_USE", "ROOM_OCCUPIED", "CONTRACT_NOT_FOUND", "CONTRACT_TERMINATED", "PERSON_NOT_FOUND", "PERSON_IN_USE", "PAYMENT_NOT_FOUND", "PAYMENT_NOT_SPLITTABLE", "PAYMENT_NOT_CONFIRMABLE", "PAYMENT_OVERPAID", "PAYMENT_NOT_EDITABLE", "EXPENSE_NOT_FOUND", "EXPENSE_NOT_CONFIRMABLE", "EXPENSE_TEMPLATE_NOT_FOUND", "EXPENSE_TEMPLATE_INACTIVE", "EXPENSE_ALREADY_GENERATED" ],
+        "title" : "ErrorCode"
+      },
+      "ApiError" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/ErrorCode"
+          },
+          "message" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "details" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "title" : "String"
+            },
+            "title" : "ArrayList<String>"
+          }
+        },
+        "required" : [ "code", "details", "message" ],
+        "title" : "ApiError"
+      },
+      "ApartmentWithRooms" : {
+        "type" : "object",
+        "properties" : {
+          "apartmentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "apartmentName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "rooms" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoomDetails"
+            },
+            "title" : "ArrayList<RoomDetails>"
+          }
+        },
+        "required" : [ "apartmentId", "apartmentName", "rooms" ],
+        "title" : "ApartmentWithRooms"
+      },
+      "RoomDetails" : {
+        "type" : "object",
+        "properties" : {
+          "roomId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "apartmentId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "roomId", "roomName" ],
+        "title" : "RoomDetails"
+      },
+      "SaveNameRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "name" ],
+        "title" : "SaveNameRequest"
+      },
+      "ApartmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "name" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "title" : "ApartmentResponse"
+      },
+      "RoomResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "name" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "apartmentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "apartmentId", "id", "name" ],
+        "title" : "RoomResponse"
+      },
+      "PersonDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "firstName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "lastName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "documentNumber" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "nationality" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "status" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "firstName", "id", "lastName", "status" ],
+        "title" : "PersonDTO"
+      },
+      "CreatedPersonDTO" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "lastName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "documentNumber" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "nationality" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "documentNumber", "firstName", "lastName", "nationality" ],
+        "title" : "CreatedPersonDTO"
+      },
+      "IdResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "id" ],
+        "title" : "IdResponse"
+      },
+      "UpdatePersonDTO" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "lastName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "documentNumber" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "nationality" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "status" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "documentNumber", "firstName", "lastName", "nationality", "status" ],
+        "title" : "UpdatePersonDTO"
+      },
+      "RoomWithApartmentDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "number" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "apartment" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "apartment", "id", "number" ],
+        "title" : "RoomWithApartmentDTO"
+      },
+      "ContractDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "person" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/PersonDTO"
+            } ]
+          },
+          "room" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/RoomWithApartmentDTO"
+            } ]
+          },
+          "startDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "endDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "terminationDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "payedTillDayOfMonth" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "deposit" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "depositReturned" : {
+            "type" : [ "null", "boolean" ],
+            "title" : "Boolean"
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "status" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "expiringSoon" : {
+            "type" : "boolean",
+            "title" : "Boolean"
+          },
+          "alreadyExpired" : {
+            "type" : "boolean",
+            "title" : "Boolean"
+          }
+        },
+        "required" : [ "alreadyExpired", "expiringSoon", "id", "status" ],
+        "title" : "ContractDTO"
+      },
+      "ContractHistoryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "changeType" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "changedAt" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "roomId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "deposit" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "depositReturned" : {
+            "type" : [ "null", "boolean" ],
+            "title" : "Boolean"
+          },
+          "startDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "endDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "terminationDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "status" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "payedTillDayOfMonth" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "amount", "changeType", "changedAt", "contractId", "deposit", "endDate", "id", "payedTillDayOfMonth", "roomId", "startDate", "status" ],
+        "title" : "ContractHistoryDTO"
+      },
+      "NewContractDTO" : {
+        "type" : "object",
+        "properties" : {
+          "personId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "startDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "endDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "deposit" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "payedDate" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "amount", "deposit", "endDate", "payedDate", "personId", "roomId", "startDate" ],
+        "title" : "NewContractDTO"
+      },
+      "UpdateContractDetails" : {
+        "type" : "object",
+        "properties" : {
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "deposit" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "startDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "endDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "payedTillDayOfMonth" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          }
+        },
+        "required" : [ "contractId" ],
+        "title" : "UpdateContractDetails"
+      },
+      "DeleteContractDTO" : {
+        "type" : "object",
+        "properties" : {
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "terminationDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "depositReturned" : {
+            "type" : [ "null", "boolean" ],
+            "title" : "Boolean"
+          },
+          "positiveCancel" : {
+            "type" : [ "null", "boolean" ],
+            "title" : "Boolean"
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          }
+        },
+        "required" : [ "contractId", "terminationDate" ],
+        "title" : "DeleteContractDTO"
+      },
+      "PaymentDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "payedDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "scopeDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PaymentStatus"
+          }
+        },
+        "required" : [ "amount", "contractId", "id", "status" ],
+        "title" : "PaymentDTO"
+      },
+      "PaymentStatus" : {
+        "type" : "string",
+        "enum" : [ "PENDING", "PAID", "LATE", "CANCELLED", "PARTIALLY_PAID" ],
+        "title" : "PaymentStatus"
+      },
+      "PaymentSortableField" : {
+        "type" : "string",
+        "enum" : [ "ID", "PERSON", "FLAT", "DATE", "AMOUNT", "STATUS" ],
+        "title" : "PaymentSortableField"
+      },
+      "SortOrder" : {
+        "type" : "string",
+        "enum" : [ "ASC", "DESC" ],
+        "title" : "SortOrder"
+      },
+      "PaymentHistoryWithPersonDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "contractId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "person" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/PersonSmallDetailsDTO"
+            } ]
+          },
+          "room" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/RoomWithApartmentDTO"
+            } ]
+          },
+          "payedDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "scopeDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "contractAmount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "paidAmount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PaymentStatus"
+          }
+        },
+        "required" : [ "amount", "contractAmount", "contractId", "id", "paidAmount", "status" ],
+        "title" : "PaymentHistoryWithPersonDTO"
+      },
+      "PersonSmallDetailsDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "firstName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "lastName" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "firstName", "id", "lastName" ],
+        "title" : "PersonSmallDetailsDTO"
+      },
+      "PaymentConfirmationDTO" : {
+        "type" : "object",
+        "properties" : {
+          "paymentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "payedAmount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          }
+        },
+        "required" : [ "payedAmount", "paymentDate", "paymentId" ],
+        "title" : "PaymentConfirmationDTO"
+      },
+      "PaymentEdit" : {
+        "type" : "object",
+        "properties" : {
+          "paymentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "payedDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          }
+        },
+        "required" : [ "paymentId" ],
+        "title" : "PaymentEdit"
+      },
+      "PaymentSplitDTO" : {
+        "type" : "object",
+        "properties" : {
+          "paymentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "amount", "paymentDate", "paymentId" ],
+        "title" : "PaymentSplitDTO"
+      },
+      "PaymentSplitEntryDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "paymentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "paymentDate" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "amount", "id", "paymentDate", "paymentId" ],
+        "title" : "PaymentSplitEntryDTO"
+      },
+      "OperationalExpenseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "apartmentDetails" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/ApartmentResponse"
+            } ]
+          },
+          "roomDetails" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/RoomDetails"
+            } ]
+          },
+          "insertDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "costDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "paidDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ExpenseCategory"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PaymentStatus"
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "invoiceNumber" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "templateId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "amount", "category", "id", "insertDate", "status" ],
+        "title" : "OperationalExpenseDTO"
+      },
+      "ExpenseCategory" : {
+        "type" : "string",
+        "enum" : [ "OWNER_RENT", "UTILITY_WATER_COLD", "UTILITY_WATER_HOT", "UTILITY_ELECTRICITY", "UTILITY_GAS", "TAX_ZUS", "TAX_PIT", "OTHER" ],
+        "title" : "ExpenseCategory"
+      },
+      "NewOperationalExpenseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "apartmentId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "insertDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "costDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ExpenseCategory"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/PaymentStatus"
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "invoiceNumber" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "templateId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          }
+        },
+        "required" : [ "amount", "category", "insertDate", "status" ],
+        "title" : "NewOperationalExpenseDTO"
+      },
+      "UpdateOperationalExpenseDTO" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "insertDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "costDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "amount" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/ExpenseCategory"
+            } ]
+          },
+          "description" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          },
+          "invoiceNumber" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          }
+        },
+        "required" : [ "id" ],
+        "title" : "UpdateOperationalExpenseDTO"
+      },
+      "ExpenseConfirmationDTO" : {
+        "type" : "object",
+        "properties" : {
+          "expenseId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "paidDate" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "payedAmount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          }
+        },
+        "required" : [ "expenseId", "paidDate", "payedAmount" ],
+        "title" : "ExpenseConfirmationDTO"
+      },
+      "AddExpenseTemplateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "apartmentId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ExpenseCategory"
+          },
+          "expenseDate" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "amount", "category", "expenseDate" ],
+        "title" : "AddExpenseTemplateRequest"
+      },
+      "OperationalExpenseTemplateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "apartment" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/ApartmentResponse"
+            } ]
+          },
+          "room" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/RoomResponse"
+            } ]
+          },
+          "amount" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/ExpenseCategory"
+          },
+          "dayOfMonth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "active" : {
+            "type" : "boolean",
+            "title" : "Boolean"
+          }
+        },
+        "required" : [ "active", "amount", "category", "dayOfMonth", "id" ],
+        "title" : "OperationalExpenseTemplateResponse"
+      },
+      "UpdateExpenseTemplate" : {
+        "type" : "object",
+        "properties" : {
+          "apartmentId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "roomId" : {
+            "type" : [ "null", "integer" ],
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "amount" : {
+            "type" : [ "null", "number" ],
+            "format" : "double",
+            "title" : "Double"
+          },
+          "category" : {
+            "oneOf" : [ {
+              "type" : "null"
+            }, {
+              "$ref" : "#/components/schemas/ExpenseCategory"
+            } ]
+          },
+          "expenseDate" : {
+            "type" : [ "null", "string" ],
+            "title" : "String"
+          }
+        },
+        "title" : "UpdateExpenseTemplate"
+      },
+      "ApartmentsStatisticsOverviewDTO" : {
+        "type" : "object",
+        "properties" : {
+          "totalApartments" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "totalRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "totalOccupiedRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "totalFreeRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "overallOccupancyRatePercent" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "totalActiveMonthlyRent" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "totalIncomeCollectedAllTime" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "currentMonthIncomeCollected" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "totalCostsAllTime" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "currentMonthCosts" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "unassignedCostsAllTime" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "netResultCurrentMonth" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "netResultAllTime" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          }
+        },
+        "required" : [ "currentMonthCosts", "currentMonthIncomeCollected", "netResultAllTime", "netResultCurrentMonth", "overallOccupancyRatePercent", "totalActiveMonthlyRent", "totalApartments", "totalCostsAllTime", "totalFreeRooms", "totalIncomeCollectedAllTime", "totalOccupiedRooms", "totalRooms", "unassignedCostsAllTime" ],
+        "title" : "ApartmentsStatisticsOverviewDTO"
+      },
+      "ApartmentStatisticsDTO" : {
+        "type" : "object",
+        "properties" : {
+          "apartmentId" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "apartmentName" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "totalRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "occupiedRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "freeRooms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "occupancyRatePercent" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "activeContractsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "totalContractsCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "title" : "Int"
+          },
+          "activeMonthlyRent" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "averageRentPerOccupiedRoom" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "averageRentAllContracts" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "totalIncomeCollected" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "currentMonthIncomeCollected" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "totalCosts" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "currentMonthCosts" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "averageMonthlyCost" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "netResultCurrentMonth" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          },
+          "netResultAllTime" : {
+            "type" : "number",
+            "format" : "double",
+            "title" : "Double"
+          }
+        },
+        "required" : [ "activeContractsCount", "activeMonthlyRent", "apartmentId", "apartmentName", "averageMonthlyCost", "averageRentAllContracts", "averageRentPerOccupiedRoom", "currentMonthCosts", "currentMonthIncomeCollected", "freeRooms", "netResultAllTime", "netResultCurrentMonth", "occupancyRatePercent", "occupiedRooms", "totalContractsCount", "totalCosts", "totalIncomeCollected", "totalRooms" ],
+        "title" : "ApartmentStatisticsDTO"
+      },
+      "ApartmentsStatisticsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "overview" : {
+            "$ref" : "#/components/schemas/ApartmentsStatisticsOverviewDTO"
+          },
+          "apartments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApartmentStatisticsDTO"
+            },
+            "title" : "ArrayList<ApartmentStatisticsDTO>"
+          }
+        },
+        "required" : [ "apartments", "overview" ],
+        "title" : "ApartmentsStatisticsResponse"
+      }
+    },
+    "examples" : { }
+  },
+  "webhooks" : { }
+}

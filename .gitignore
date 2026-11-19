@@ -58,3 +58,5 @@ loadtest/raport.html
 /frontend/ui-audit/
 /.maister/tasks/*
 /frontend/src/api/generated/dist/
+/android/local.properties
+/android/.kotlin/

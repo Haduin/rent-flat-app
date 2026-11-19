@@ -1,0 +1,59 @@
+package pl.chodan.mieszkania.network
+
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.get
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import pl.chodan.mieszkania.api.infrastructure.wrap
+import pl.chodan.mieszkania.auth.FakeAuthRepository
+
+class ApiHttpClientTest {
+
+    private val requests = mutableListOf<HttpRequestData>()
+    private val authRepository = FakeAuthRepository()
+
+    private suspend fun call(vararg statuses: HttpStatusCode, afterFirstRequest: () -> Unit = {}): ApiResult<String> {
+        val queue = ArrayDeque(statuses.toList())
+        val client = apiHttpClient(
+            MockEngine { request ->
+                requests += request
+                if (1 == requests.size) afterFirstRequest()
+                respond("ok", queue.removeFirst())
+            },
+            authRepository,
+        )
+        return apiCall<String> { client.get("http://localhost/apartments").wrap() }
+    }
+
+    @Test
+    fun `without a session the request is not sent and the result is an expired session`() = runTest {
+        authRepository.accessTokenResult = null
+
+        assertEquals(ApiResult.SessionExpired, call())
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test
+    fun `the access token is sent as a bearer token`() = runTest {
+        assertEquals(ApiResult.Success("ok"), call(HttpStatusCode.OK))
+
+        assertEquals("Bearer access-token", requests.single().headers[HttpHeaders.Authorization])
+    }
+
+    @Test
+    fun `a 401 refreshes with the token the rejected request carried and retries once`() = runTest {
+        authRepository.accessTokenResult = "old-token"
+
+        val result = call(HttpStatusCode.Unauthorized, HttpStatusCode.OK) { authRepository.accessTokenResult = "new-token" }
+
+        assertEquals(ApiResult.Success("ok"), result)
+        assertEquals(listOf<String?>("old-token"), authRepository.refreshCalls)
+        assertEquals(2, requests.size)
+    }
+}

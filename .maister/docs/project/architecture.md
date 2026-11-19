@@ -2,12 +2,13 @@
 
 ## System shape
 
-Mieszkania is a two-tier web application:
+Mieszkania is one REST backend with two clients:
 
 - **Backend** (`backend/`): Kotlin/Ktor REST API, feature-modularized, backed by PostgreSQL via Exposed.
 - **Frontend** (`frontend/`): React/TypeScript SPA consuming the backend through a generated OpenAPI client.
+- **Android** (`android/`): native Kotlin/Jetpack Compose client, a debug-only demo (login, apartments list, logout) consuming the same backend through a generated OpenAPI client.
 
-Both are independently containerized and communicate over HTTP; authentication is delegated to a shared Keycloak instance (OIDC/JWT).
+Backend and frontend are independently containerized; all clients talk to the backend over HTTP. Authentication is delegated to a shared Keycloak instance (OIDC/JWT), and every client presents tokens with the same issuer (`http://localhost:8081/realms/mieszkanie_realm` locally).
 
 ## Backend architecture
 
@@ -44,15 +45,33 @@ Component-based SPA structure:
 - `src/pages/<feature>/` — feature pages, mirroring backend feature boundaries (apartments, contracts, persons, payments, expenses)
 - Shared components (modal, checkbox, select, date-selector, text-field, confirmation-dialog, payment-status-tag, etc.) — each in its own directory
 - Generated API client (via `openapi-generator-cli` against the backend's OpenAPI schema) — kept in sync with backend contracts rather than hand-maintained
-- Redux Toolkit for global UI/app state; React Query for server-state caching/fetching
-- OIDC context (react-oidc-context) wrapping the app for Keycloak-based auth
+- React Query for server-state caching/fetching; no Redux
+- oidc-spa (`src/oidc.tsx`) for Keycloak-based auth: it owns the session and tokens, and the router enforces login on protected routes
+
+## Android architecture
+
+Standalone Gradle build (`android/`, single `:app` module, package `pl.chodan.mieszkania`), split by feature:
+
+```
+auth/         — AuthRepository, Keycloak token client, encrypted session store
+login/        — login screen + ViewModel
+apartments/   — apartments list screen + ViewModel, UI mapping
+network/      — Ktor HttpClient (bearer Auth), apiCall/ApiResult error mapping
+navigation/   — Navigation 3 root driven by the session state
+ui/           — theme and shared composables
+```
+
+- The API client is generated at build time by openapi-generator (`kotlin`, library `multiplatform`) from the committed snapshot `android/openapi/openapi.json` and is never edited by hand.
+- Hilt wires the graph; ViewModels call the generated API through `apiCall`, which maps responses to `ApiResult` (backend `ApiError` messages or app copy).
+- Auth is an in-app password login: a Ktor token client calls Keycloak directly (`grant_type=password` as public client `mieszkanie_android`, `grant_type=refresh_token`, `POST .../logout`). Tokens are stored in DataStore, encrypted with an Android Keystore AES-GCM key, and the Ktor bearer plugin attaches and refreshes them. This is a debug-demo compromise (the app sees the password; no browser SSO or 2FA); a production build should return to a browser-based Authorization Code + PKCE flow.
+- Debug only: cleartext is allowed only for `localhost` in `src/debug`, and the emulator reaches the local backend and Keycloak through `adb reverse` so the token issuer matches the one the backend expects.
 
 ## Data flow
 
-1. User authenticates against Keycloak; frontend holds the resulting JWT via oidc-client-ts.
-2. Frontend calls backend REST endpoints with the JWT attached; Ktor validates it against Keycloak's JWKS.
+1. User authenticates against Keycloak; the frontend holds the resulting JWT via oidc-spa, the Android app via its encrypted token store.
+2. The client calls backend REST endpoints with the JWT attached; Ktor validates it against Keycloak's JWKS.
 3. Routing layer delegates to the relevant feature's service, which reads/writes PostgreSQL via Exposed.
-4. Responses are serialized DTOs, matching the OpenAPI schema the frontend client was generated from.
+4. Responses are serialized DTOs, matching the OpenAPI schema the frontend and Android clients were generated from.
 
 ## Known architectural gaps
 
