@@ -1,0 +1,38 @@
+[
+  {
+    "id": 11,
+    "insertDate": "2026-11-10",
+    "amount": 1234.56,
+    "category": "OWNER_RENT",
+    "status": "PENDING",
+    "apartmentDetails": {"id": 1, "name": "Mieszkanie Mokotów"},
+    "templateId": 1
+  },
+  {
+    "id": 12,
+    "insertDate": "2026-11-05",
+    "amount": 80.0,
+    "category": "UTILITY_ELECTRICITY",
+    "status": "PAID",
+    "apartmentDetails": {"id": 1, "name": "Mieszkanie Mokotów"},
+    "roomDetails": {"roomId": 3, "roomName": "Pokój 1", "apartmentId": 1},
+    "paidDate": "2026-11-06",
+    "invoiceNumber": "FV/11/2026",
+    "description": "Licznik w pokoju"
+  },
+  {
+    "id": 13,
+    "insertDate": "2026-11-20",
+    "amount": 400.0,
+    "category": "TAX_ZUS",
+    "status": "CANCELLED"
+  },
+  {
+    "id": 14,
+    "insertDate": "2026-11-01",
+    "amount": 55.5,
+    "category": "OTHER",
+    "status": "LATE",
+    "invoiceNumber": ""
+  }
+]

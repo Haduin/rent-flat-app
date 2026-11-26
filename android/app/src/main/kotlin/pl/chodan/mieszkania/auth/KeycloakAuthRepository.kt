@@ -6,9 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,23 +14,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import pl.chodan.mieszkania.ApplicationScope
 
 @Singleton
 class KeycloakAuthRepository @Inject constructor(
     private val tokenClient: KeycloakTokenClient,
-    private val store: AuthStateStore,
+    private val store: TokenStore,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : AuthRepository {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
     private var tokens: AuthTokens? = null
 
     private val mutableSession = MutableStateFlow<SessionState>(SessionState.Unknown)
     override val session: StateFlow<SessionState> = mutableSession.asStateFlow()
 
-    init {
-        scope.launch { mutex.withLock { ensureLoaded() } }
-    }
+    override suspend fun restoreSession() = mutex.withLock { ensureLoaded() }
 
     override suspend fun login(username: String, password: String): LoginOutcome {
         val result = try {
@@ -85,8 +82,8 @@ class KeycloakAuthRepository @Inject constructor(
             endSession(expired = false)
             refreshToken
         } ?: return@withContext
-        // The app scope lets the server-side logout finish after the screen that requested it is gone.
-        scope.launch {
+        // The application scope lets the server-side logout finish after the screen that requested it is gone.
+        applicationScope.launch {
             try {
                 val status = tokenClient.logout(refreshToken)
                 if (400 <= status) Log.w(TAG, "Server-side logout rejected: status=$status")

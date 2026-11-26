@@ -13,4 +13,8 @@ abstract class AuthModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(impl: KeycloakAuthRepository): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTokenStore(impl: AuthStateStore): TokenStore
 }

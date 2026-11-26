@@ -12,7 +12,11 @@ class ApiResultTest {
 
     @Test
     fun `map keeps every failure as it is`() {
-        val failures = listOf(ApiResult.ServerError("x"), ApiResult.SessionExpired, ApiResult.NetworkError)
+        val failures = listOf(
+            ApiResult.ServerError("VALIDATION_FAILED", "x", listOf("name: y")),
+            ApiResult.SessionExpired,
+            ApiResult.NetworkError,
+        )
 
         failures.forEach { failure ->
             assertEquals(failure, (failure as ApiResult<String>).map { it.length })

@@ -1,0 +1,5 @@
+[
+  {"id": 1, "firstName": "Jan", "lastName": "Kowalski", "status": "RESIDENT", "documentNumber": "ABC123456", "nationality": "polska"},
+  {"id": 2, "firstName": "Olena", "lastName": "Shevchenko", "status": "NON_RESIDENT", "documentNumber": "FX998877", "nationality": "ukraińska"},
+  {"id": 3, "firstName": "Anna", "lastName": "Nowak", "status": "RESIDENT", "documentNumber": null, "nationality": null}
+]

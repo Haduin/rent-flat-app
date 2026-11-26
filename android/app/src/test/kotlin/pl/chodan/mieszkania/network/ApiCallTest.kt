@@ -4,7 +4,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
@@ -22,24 +24,34 @@ class ApiCallTest {
     }
 
     @Test
-    fun `a 4xx with an ApiError body gives its message`() {
-        val body = """{"code":"VALIDATION_FAILED","message":"Nazwa jest wymagana","details":["name"]}"""
+    fun `a 4xx with an ApiError body gives its code, message and details`() {
+        val body = """{"code":"VALIDATION_FAILED","message":"Nieprawidłowe dane","details":["name: Nazwa jest wymagana"]}"""
 
-        assertEquals(ApiResult.ServerError("Nazwa jest wymagana"), failureResult(400, body))
+        assertEquals(
+            ApiResult.ServerError("VALIDATION_FAILED", "Nieprawidłowe dane", listOf("name: Nazwa jest wymagana")),
+            failureResult(400, body),
+        )
     }
 
     @Test
     fun `an ApiError with an unknown code and no details still decodes`() {
         val body = """{"code":"SOMETHING_NEW","message":"Nie znaleziono","extra":1}"""
 
-        assertEquals(ApiResult.ServerError("Nie znaleziono"), failureResult(404, body))
+        assertEquals(ApiResult.ServerError("SOMETHING_NEW", "Nie znaleziono", emptyList()), failureResult(404, body))
     }
 
     @Test
-    fun `an unreadable or empty body gives a server error without a message`() {
-        assertEquals(ApiResult.ServerError(null), failureResult(500, "<html>Bad gateway</html>"))
-        assertEquals(ApiResult.ServerError(null), failureResult(502, ""))
-        assertEquals(ApiResult.ServerError(null), failureResult(503, null))
+    fun `an ApiError without a code or details gives nulls and an empty list`() {
+        assertEquals(ApiResult.ServerError(null, "Błąd", emptyList()), failureResult(409, """{"message":"Błąd"}"""))
+    }
+
+    @Test
+    fun `an unreadable or empty body gives a server error without a code or message`() {
+        val unknown = ApiResult.ServerError(null, null, emptyList())
+
+        assertEquals(unknown, failureResult(500, "<html>Bad gateway</html>"))
+        assertEquals(unknown, failureResult(502, ""))
+        assertEquals(unknown, failureResult(503, null))
     }
 
     @Test
@@ -49,6 +61,15 @@ class ApiCallTest {
         val result = apiCall<String> { client.get("http://localhost/").wrap() }
 
         assertEquals(ApiResult.Success("ok"), result)
+    }
+
+    @Test
+    fun `a 204 without a body gives a Unit success`() = runTest {
+        val client = HttpClient(MockEngine { respond("", HttpStatusCode.NoContent) })
+
+        val result = apiCall<Unit> { client.delete("http://localhost/").wrap() }
+
+        assertEquals(ApiResult.Success(Unit), result)
     }
 
     @Test
@@ -76,7 +97,7 @@ class ApiCallTest {
     fun `an undecodable success body is a server error without a message`() = runTest {
         val result = apiCall<String> { throw SerializationException("Unexpected JSON token") }
 
-        assertEquals(ApiResult.ServerError(null), result)
+        assertEquals(ApiResult.ServerError(null, null, emptyList()), result)
     }
 
     @Test(expected = CancellationException::class)

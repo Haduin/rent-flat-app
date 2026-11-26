@@ -1,6 +1,5 @@
 package pl.chodan.mieszkania.ui.theme
 
-import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
@@ -8,29 +7,44 @@ import org.junit.Test
 
 class ColorContrastTest {
 
-    @Test
-    fun `light scheme text colours reach 4_5 to 1`() {
-        assertTextPairs(LightColors, LightExtraColors)
-    }
+    private val scheme = LightColors
+    private val extra = LightExtraColors
 
     @Test
-    fun `dark scheme text colours reach 4_5 to 1`() {
-        assertTextPairs(DarkColors, DarkExtraColors)
-    }
-
-    @Test
-    fun `on-primary and on-error-container reach 4_5 to 1 in both schemes`() {
-        listOf(LightColors, DarkColors).forEach { scheme ->
-            assertContrast("onPrimary/primary", scheme.onPrimary, scheme.primary)
-            assertContrast("onErrorContainer/errorContainer", scheme.onErrorContainer, scheme.errorContainer)
-        }
-    }
-
-    private fun assertTextPairs(scheme: ColorScheme, extra: ExtraColors) {
+    fun `text colours reach 4_5 to 1 on their backgrounds`() {
         assertContrast("onSurface/surface", scheme.onSurface, scheme.surface)
         assertContrast("onSurfaceVariant/surface", scheme.onSurfaceVariant, scheme.surface)
         assertContrast("onBackground/background", scheme.onBackground, scheme.background)
         assertContrast("muted/surface", extra.muted, scheme.surface)
+        assertContrast("onPrimary/primary", scheme.onPrimary, scheme.primary)
+        assertContrast("onErrorContainer/errorContainer", scheme.onErrorContainer, scheme.errorContainer)
+    }
+
+    @Test
+    fun `each status colour reaches 4_5 to 1 on its soft background`() {
+        assertContrast("paid/paidSoft", extra.paid, extra.paidSoft)
+        assertContrast("pending/pendingSoft", extra.pending, extra.pendingSoft)
+        assertContrast("overdue/overdueSoft", extra.overdue, extra.overdueSoft)
+        assertContrast("ended/endedSoft", extra.ended, extra.endedSoft)
+        assertContrast("neutral/neutralSoft", scheme.onSurfaceVariant, extra.neutralSoft)
+        assertContrast("accentDeep/accentSoft", scheme.onPrimaryContainer, scheme.primaryContainer)
+    }
+
+    @Test
+    fun `on-ink colours and white reach 4_5 to 1 on ink`() {
+        listOf(
+            "onInkMuted" to extra.onInkMuted,
+            "onInkSuccess" to extra.onInkSuccess,
+            "onInkWarning" to extra.onInkWarning,
+            "onInkDanger" to extra.onInkDanger,
+            "white" to Color.White,
+        ).forEach { (name, colour) -> assertContrast("$name/ink", colour, extra.ink) }
+    }
+
+    @Test
+    fun `paid and overdue text reach 4_5 to 1 on surface`() {
+        assertContrast("paid/surface", extra.paid, scheme.surface)
+        assertContrast("overdue/surface", extra.overdue, scheme.surface)
     }
 
     private fun assertContrast(pair: String, foreground: Color, background: Color) {

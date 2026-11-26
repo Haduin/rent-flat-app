@@ -2,11 +2,12 @@
 
 ## Opis
 
-Natywny klient Android (Kotlin, Jetpack Compose) tego samego backendu co frontend webowy. Demo obejmuje jeden przekrój funkcji:
+Natywny klient Android (Kotlin, Jetpack Compose) tego samego backendu co frontend webowy. Odwzorowuje widoki i działania nowego UI webowego (`/protected/v2`):
 
 - logowanie formularzem w aplikacji (login i hasło użytkownika realmu `mieszkanie_realm`),
-- listę mieszkań z pokojami (`GET /apartments`, tylko do odczytu, z odświeżaniem przez przeciągnięcie),
-- wylogowanie z potwierdzeniem.
+- dolny pasek z zakładkami Dashboard, Wpłaty, Koszty, Kontrakty i Więcej (Mieszkania, Osoby, Szablony kosztów, wylogowanie z potwierdzeniem),
+- Dashboard ze statystykami, mieszkania ze szczegółami i pokojami, osoby, kontrakty z historią zmian, wpłaty, koszty i szablony kosztów, razem z formularzami dodawania, edycji i potwierdzania jak w webie,
+- wspólny wybór miesiąca dla Wpłat i Kosztów oraz odświeżanie list przez przeciągnięcie.
 
 Aplikacja istnieje wyłącznie w wariancie debug (`pl.chodan.mieszkania.debug`) i jest instalowana przez ADB na emulatorze. Łączy się z lokalnym stackiem (`db/docker-compose.yaml` i backend) przez tunel `adb reverse`. Wariant release jest wyłączony w buildzie.
 
@@ -150,7 +151,9 @@ cd android
 - Ruch bez TLS (cleartext) jest dozwolony tylko w wariancie debug i tylko dla `localhost` / `127.0.0.1` (`src/debug/res/xml/network_security_config.xml`).
 - Działa tylko przez tunel `adb reverse` (emulator albo telefon po USB). Telefon połączony samym Wi-Fi nie jest obsługiwany.
 - Backend nie filtruje danych po użytkowniku, więc każdy użytkownik realmu widzi wszystkie mieszkania. Wystarcza to dla demo jednoosobowego, ale blokuje szerszą dystrybucję.
-- Jeden ekran danych: lista mieszkań z pokojami, tylko do odczytu. Brak szczegółów, edycji, pracy offline i powiadomień.
+- Zakres funkcji odpowiada widokom web v2 (`/protected/v2`). Poza zakresem są: usuwanie osób, lista wszystkich wpłat (bez podziału na miesiące), praca offline i powiadomienia.
+- Tylko jasny motyw. Aplikacja ignoruje systemowy tryb ciemny.
+- Na tabletach aplikacja używa układu telefonu: treść jest wyśrodkowana i ma najwyżej 840 dp szerokości.
 - Sprawdzone na emulatorze API 36; API 37 nie zostało jeszcze sprawdzone.
 
 ## Licencje czcionek

@@ -2,15 +2,20 @@ package pl.chodan.mieszkania.network
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.chodan.mieszkania.api.apis.ContractsApi
 import pl.chodan.mieszkania.api.infrastructure.wrap
+import pl.chodan.mieszkania.api.models.DeleteContractDTO
 import pl.chodan.mieszkania.auth.FakeAuthRepository
 
 class ApiHttpClientTest {
@@ -55,5 +60,36 @@ class ApiHttpClientTest {
         assertEquals(ApiResult.Success("ok"), result)
         assertEquals(listOf<String?>("old-token"), authRepository.refreshCalls)
         assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun `deleting a contract sends DELETE with the termination details as a JSON body`() = runTest {
+        val client = apiHttpClient(
+            MockEngine { request ->
+                requests += request
+                respond("", HttpStatusCode.NoContent)
+            },
+            authRepository,
+        )
+        val dto = DeleteContractDTO(
+            contractId = 7,
+            terminationDate = "2026-11-30",
+            depositReturned = true,
+            positiveCancel = false,
+            description = "Wyprowadzka",
+        )
+
+        val result = apiCall { ContractsApi("http://localhost", client).deleteContract(dto) }
+
+        assertEquals(ApiResult.Success(Unit), result)
+        val request = requests.single()
+        assertEquals(HttpMethod.Delete, request.method)
+        assertEquals("/contracts", request.url.encodedPath)
+        assertEquals(
+            Json.parseToJsonElement(
+                """{"contractId":7,"terminationDate":"2026-11-30","depositReturned":true,"positiveCancel":false,"description":"Wyprowadzka"}""",
+            ),
+            Json.parseToJsonElement(request.body.toByteArray().decodeToString()),
+        )
     }
 }

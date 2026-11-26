@@ -6,7 +6,7 @@ Mieszkania is one REST backend with two clients:
 
 - **Backend** (`backend/`): Kotlin/Ktor REST API, feature-modularized, backed by PostgreSQL via Exposed.
 - **Frontend** (`frontend/`): React/TypeScript SPA consuming the backend through a generated OpenAPI client.
-- **Android** (`android/`): native Kotlin/Jetpack Compose client, a debug-only demo (login, apartments list, logout) consuming the same backend through a generated OpenAPI client.
+- **Android** (`android/`): native Kotlin/Jetpack Compose client, a debug-only demo with web v2 parity (Dashboard, Mieszkania, Osoby, Szablony, Koszty, Wpłaty, Kontrakty and their actions) consuming the same backend through a generated OpenAPI client.
 
 Backend and frontend are independently containerized; all clients talk to the backend over HTTP. Authentication is delegated to a shared Keycloak instance (OIDC/JWT), and every client presents tokens with the same issuer (`http://localhost:8081/realms/mieszkanie_realm` locally).
 
@@ -55,10 +55,17 @@ Standalone Gradle build (`android/`, single `:app` module, package `pl.chodan.mi
 ```
 auth/         — AuthRepository, Keycloak token client, encrypted session store
 login/        — login screen + ViewModel
-apartments/   — apartments list screen + ViewModel, UI mapping
-network/      — Ktor HttpClient (bearer Auth), apiCall/ApiResult error mapping
-navigation/   — Navigation 3 root driven by the session state
-ui/           — theme and shared composables
+navigation/   — Navigation 3 root (login ↔ shell) driven by the session state
+shell/        — app shell: bottom bar, "Więcej" sheet, shared month, per-tab Nav3 stacks (TabsState reducer)
+dashboard/    — monthly statistics per apartment
+apartments/   — list → detail, apartment/room forms
+persons/      — tenants list and forms
+templates/    — cost templates
+expenses/     — monthly costs (generate, add, confirm, edit, delete)
+payments/     — monthly payments (confirm, split, edit)
+contracts/    — contracts, forms and change history
+network/      — Ktor HttpClient (bearer Auth), apiCall/ApiResult + ServerError(code, details) mapping
+ui/           — theme, components kit, form kit (validators/field state), formatting (pl-PL), screen/form state helpers
 ```
 
 - The API client is generated at build time by openapi-generator (`kotlin`, library `multiplatform`) from the committed snapshot `android/openapi/openapi.json` and is never edited by hand.

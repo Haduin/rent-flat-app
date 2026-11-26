@@ -12,7 +12,11 @@ enum class LoginOutcome { Success, InvalidCredentials, NetworkError, Failed }
 
 /** Keeps the token protocol out of the app, so the login flow can change without touching callers. */
 interface AuthRepository {
+    /** [SessionState.Unknown] until [restoreSession] (or the first token request) has read the stored session. */
     val session: StateFlow<SessionState>
+
+    /** Reads the stored session once, moving [session] out of [SessionState.Unknown]; later calls do nothing. */
+    suspend fun restoreSession()
 
     suspend fun login(username: String, password: String): LoginOutcome
 

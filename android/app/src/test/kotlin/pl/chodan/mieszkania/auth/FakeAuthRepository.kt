@@ -7,6 +7,9 @@ class FakeAuthRepository(initialSession: SessionState = SessionState.LoggedIn) :
 
     override val session = MutableStateFlow(initialSession)
 
+    var restoreCalls = 0
+        private set
+
     /** Completed by a test that needs to observe the in-progress state; left null, login returns at once. */
     var loginGate: CompletableDeferred<Unit>? = null
     var loginResult: LoginOutcome = LoginOutcome.Success
@@ -19,6 +22,10 @@ class FakeAuthRepository(initialSession: SessionState = SessionState.LoggedIn) :
         private set
     var expireSessionCalls = 0
         private set
+
+    override suspend fun restoreSession() {
+        restoreCalls++
+    }
 
     override suspend fun login(username: String, password: String): LoginOutcome {
         loginCalls += username to password

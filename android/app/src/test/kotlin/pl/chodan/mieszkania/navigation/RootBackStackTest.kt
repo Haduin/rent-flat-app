@@ -13,8 +13,8 @@ class RootBackStackTest {
     }
 
     @Test
-    fun `logged in session roots at apartments`() {
-        assertEquals(listOf(Apartments), rootBackStack(SessionState.LoggedIn))
+    fun `logged in session roots at the shell`() {
+        assertEquals(listOf(Shell), rootBackStack(SessionState.LoggedIn))
     }
 
     @Test

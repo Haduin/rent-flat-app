@@ -22,7 +22,10 @@ data class AuthTokens(
     val accessToken: String,
     val refreshToken: String?,
     val expiresAtEpochSeconds: Long,
-)
+) {
+    // The tokens are credentials, so a log line or an error message showing this object must not carry them.
+    override fun toString() = "AuthTokens(expiresAtEpochSeconds=$expiresAtEpochSeconds)"
+}
 
 sealed interface TokenResult {
     data class Success(val tokens: AuthTokens) : TokenResult

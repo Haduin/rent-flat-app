@@ -1,0 +1,67 @@
+[
+  {
+    "id": 21,
+    "contractId": 1,
+    "amount": 1500.0,
+    "contractAmount": 1500.0,
+    "paidAmount": 1500.0,
+    "status": "PAID",
+    "person": {"id": 1, "firstName": "Anna", "lastName": "Nowak"},
+    "room": {"id": 3, "number": "1", "apartment": "Mokotów"},
+    "payedDate": "2026-11-05",
+    "scopeDate": "2026-11"
+  },
+  {
+    "id": 22,
+    "contractId": 2,
+    "amount": 1200.0,
+    "contractAmount": 1200.0,
+    "paidAmount": 0.0,
+    "status": "PENDING",
+    "person": {"id": 2, "firstName": "Jan", "lastName": "Kowalski"},
+    "room": {"id": 4, "number": "2", "apartment": "Mokotów"},
+    "scopeDate": "2026-11"
+  },
+  {
+    "id": 23,
+    "contractId": 3,
+    "amount": 1000.0,
+    "contractAmount": 1000.0,
+    "paidAmount": 0.0,
+    "status": "LATE",
+    "person": {"id": 3, "firstName": "Piotr", "lastName": "Zieliński"},
+    "scopeDate": "2026-11"
+  },
+  {
+    "id": 24,
+    "contractId": 4,
+    "amount": 1300.0,
+    "contractAmount": 1300.0,
+    "paidAmount": 500.0,
+    "status": "PARTIALLY_PAID",
+    "person": {"id": 4, "firstName": "Ewa", "lastName": "Wiśniewska"},
+    "room": {"id": 5, "number": "3", "apartment": "Wola"},
+    "payedDate": "2026-11-10",
+    "scopeDate": "2026-11"
+  },
+  {
+    "id": 25,
+    "contractId": 5,
+    "amount": 900.0,
+    "contractAmount": 900.0,
+    "paidAmount": 0.0,
+    "status": "CANCELLED",
+    "scopeDate": "2026-11"
+  },
+  {
+    "id": 26,
+    "contractId": 6,
+    "amount": 800.0,
+    "contractAmount": 850.0,
+    "paidAmount": 0.0,
+    "status": "PENDING",
+    "person": {"id": 6, "firstName": "Ola", "lastName": "Lis"},
+    "room": {"id": 6, "number": "4", "apartment": "Wola"},
+    "scopeDate": "2026-11"
+  }
+]

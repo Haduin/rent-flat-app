@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "amount": 1234.56,
+    "category": "OWNER_RENT",
+    "dayOfMonth": 10,
+    "active": true,
+    "apartment": {"id": 1, "name": "Mieszkanie Mokotów"}
+  },
+  {
+    "id": 2,
+    "amount": 80.0,
+    "category": "UTILITY_ELECTRICITY",
+    "dayOfMonth": 5,
+    "active": true,
+    "apartment": {"id": 1, "name": "Mieszkanie Mokotów"},
+    "room": {"id": 3, "name": "Pokój 1", "apartmentId": 1}
+  },
+  {
+    "id": 3,
+    "amount": 400.0,
+    "category": "TAX_ZUS",
+    "dayOfMonth": 20,
+    "active": false
+  }
+]

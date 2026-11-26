@@ -1,14 +1,27 @@
 package pl.chodan.mieszkania.apartments
 
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import pl.chodan.mieszkania.MainDispatcherRule
+import pl.chodan.mieszkania.R
+import pl.chodan.mieszkania.api.models.ApartmentWithRooms
+import pl.chodan.mieszkania.api.models.ContractDTO
+import pl.chodan.mieszkania.api.models.RoomDetails
 import pl.chodan.mieszkania.auth.FakeAuthRepository
-import pl.chodan.mieszkania.auth.SessionState
 import pl.chodan.mieszkania.network.ApiResult
+import pl.chodan.mieszkania.ui.state.LoadErrorKind
+import pl.chodan.mieszkania.ui.state.LoadState
+import pl.chodan.mieszkania.ui.state.UiText
+import pl.chodan.mieszkania.ui.state.UserMessage
 
 class ApartmentsViewModelTest {
 
@@ -18,34 +31,55 @@ class ApartmentsViewModelTest {
     private val authRepository = FakeAuthRepository()
 
     private val apartments = listOf(
-        ApartmentItem(id = 1, name = "Chmielna", rooms = listOf("A", "B", "C")),
-        ApartmentItem(id = 2, name = "Miedzynarodowa", rooms = listOf("1", "2")),
+        ApartmentItem(id = 1, name = "Chmielna", rooms = listOf(RoomItem(1, "A", null)), occupiedCount = 0, totalRent = 0.0),
+        ApartmentItem(id = 2, name = "Miedzynarodowa", rooms = emptyList(), occupiedCount = 0, totalRent = 0.0),
     )
 
     private var loadCalls = 0
+    private val createdNames = mutableListOf<String>()
 
-    private fun viewModel(vararg results: ApiResult<List<ApartmentItem>>): ApartmentsViewModel {
+    private fun viewModel(
+        vararg results: ApiResult<List<ApartmentItem>>,
+        createResult: ApiResult<Int> = ApiResult.Success(42),
+    ): ApartmentsViewModel {
         val queue = ArrayDeque(results.toList())
-        return ApartmentsViewModel(
-            loadApartments = {
+        return viewModel(
+            load = {
                 loadCalls++
                 queue.removeFirst()
             },
-            authRepository = authRepository,
+            createResult = createResult,
         )
     }
 
+    private fun viewModel(load: LoadApartmentsOverview, createResult: ApiResult<Int> = ApiResult.Success(42)) =
+        ApartmentsViewModel(
+            loadApartmentsOverview = load,
+            createApartment = { name ->
+                createdNames += name
+                createResult
+            },
+            authRepository = authRepository,
+        ).also { it.onVisible() }
+
+    private fun TestScope.collectMessages(viewModel: ApartmentsViewModel): List<UserMessage> =
+        mutableListOf<UserMessage>().also { messages ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.messages.toList(messages) }
+        }
+
+    private fun TestScope.collectOpenedApartments(viewModel: ApartmentsViewModel): List<Int> =
+        mutableListOf<Int>().also { opened ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.openApartment.toList(opened) }
+        }
+
     @Test
-    fun `starts loading and shows the apartments with their counts`() = runTest {
+    fun `the first visibility loads and shows the apartments`() = runTest {
         val viewModel = viewModel(ApiResult.Success(apartments))
 
-        assertEquals(ApartmentsUiState.Loading, viewModel.state.value)
+        assertEquals(LoadState.Loading, viewModel.state.value)
         advanceUntilIdle()
 
-        val content = viewModel.state.value as ApartmentsUiState.Content
-        assertEquals(apartments, content.items)
-        assertEquals(2, content.apartmentCount)
-        assertEquals(5, content.roomCount)
+        assertEquals(LoadState.Content(apartments), viewModel.state.value)
     }
 
     @Test
@@ -53,42 +87,35 @@ class ApartmentsViewModelTest {
         val viewModel = viewModel(ApiResult.Success(emptyList()))
         advanceUntilIdle()
 
-        assertEquals(ApartmentsUiState.Empty(), viewModel.state.value)
+        assertEquals(LoadState.Empty(), viewModel.state.value)
     }
 
     @Test
-    fun `a network error is the network error kind`() = runTest {
-        val viewModel = viewModel(ApiResult.NetworkError)
+    fun `both queries are required and either failing is the error state`() = runTest {
+        val apartmentsDto = listOf(ApartmentWithRooms(1, "Chmielna", listOf(RoomDetails(1, "A", 1))))
+        val contractsFail = viewModel(load = {
+            loadOverview({ ApiResult.Success(apartmentsDto) }, { ApiResult.NetworkError })
+        })
+        val apartmentsFail = viewModel(load = {
+            loadOverview({ ApiResult.ServerError(null, "Błąd", emptyList()) }, { ApiResult.Success(emptyList<ContractDTO>()) })
+        })
         advanceUntilIdle()
 
-        assertEquals(ApartmentsUiState.Error(ApartmentsErrorKind.Network), viewModel.state.value)
-    }
-
-    @Test
-    fun `a server error with a message shows that message`() = runTest {
-        val viewModel = viewModel(ApiResult.ServerError("Brak uprawnien"))
-        advanceUntilIdle()
-
-        assertEquals(
-            ApartmentsUiState.Error(ApartmentsErrorKind.Message("Brak uprawnien")),
-            viewModel.state.value,
-        )
+        assertEquals(LoadState.Error(LoadErrorKind.Network), contractsFail.state.value)
+        assertEquals(LoadState.Error(LoadErrorKind.Message("Błąd")), apartmentsFail.state.value)
     }
 
     @Test
     fun `retry from an error goes back to loading and then shows the content`() = runTest {
-        val viewModel = viewModel(ApiResult.ServerError(message = null), ApiResult.Success(apartments))
+        val viewModel = viewModel(ApiResult.ServerError(code = null, message = null, details = emptyList()), ApiResult.Success(apartments))
         advanceUntilIdle()
-        assertEquals(ApartmentsUiState.Error(ApartmentsErrorKind.Fallback), viewModel.state.value)
+        assertEquals(LoadState.Error(LoadErrorKind.Fallback), viewModel.state.value)
 
         viewModel.retry()
 
-        assertEquals(ApartmentsUiState.Loading, viewModel.state.value)
+        assertEquals(LoadState.Loading, viewModel.state.value)
         advanceUntilIdle()
-        assertEquals(
-            ApartmentsUiState.Content(items = apartments),
-            viewModel.state.value,
-        )
+        assertEquals(LoadState.Content(apartments), viewModel.state.value)
     }
 
     @Test
@@ -100,64 +127,74 @@ class ApartmentsViewModelTest {
     }
 
     @Test
-    fun `a failed refresh is a network error that keeps the session and a retry recovers`() = runTest {
-        val viewModel = viewModel(ApiResult.Success(apartments), ApiResult.NetworkError, ApiResult.Success(apartments))
+    fun `becoming visible again reloads silently and a failure keeps the list with a snackbar`() = runTest {
+        val viewModel = viewModel(ApiResult.Success(apartments), ApiResult.NetworkError)
+        val messages = collectMessages(viewModel)
         advanceUntilIdle()
 
-        viewModel.refresh()
-        assertEquals(
-            ApartmentsUiState.Content(items = apartments, isRefreshing = true),
-            viewModel.state.value,
-        )
+        viewModel.onVisible()
         advanceUntilIdle()
-        assertEquals(ApartmentsUiState.Error(ApartmentsErrorKind.Network), viewModel.state.value)
-        assertEquals(0, authRepository.expireSessionCalls)
 
-        viewModel.retry()
-        advanceUntilIdle()
+        assertEquals(LoadState.Content(apartments), viewModel.state.value)
         assertEquals(
-            ApartmentsUiState.Content(items = apartments),
-            viewModel.state.value,
+            listOf(UserMessage(UiText.Resource(R.string.common_refresh_failed), UiText.Resource(R.string.network_error))),
+            messages,
         )
     }
 
     @Test
-    fun `logout clears the session`() = runTest {
-        val viewModel = viewModel(ApiResult.Success(apartments))
-
-        viewModel.logout()
+    fun `a created apartment shows Zapisano, reloads and opens its detail`() = runTest {
+        val viewModel = viewModel(ApiResult.Success(apartments), ApiResult.Success(apartments))
+        val messages = collectMessages(viewModel)
+        val opened = collectOpenedApartments(viewModel)
         advanceUntilIdle()
 
-        assertEquals(1, authRepository.logoutCalls)
-        assertEquals(SessionState.LoggedOut(expired = false), authRepository.session.value)
+        viewModel.openCreateForm()
+        viewModel.onNameChange("  TEST-android Mieszkanie ")
+        viewModel.submitName()
+        assertEquals(true, viewModel.nameForm.value?.inProgress)
+        advanceUntilIdle()
+
+        assertEquals(listOf("TEST-android Mieszkanie"), createdNames)
+        assertNull(viewModel.nameForm.value)
+        assertEquals(listOf(UserMessage(UiText.Resource(R.string.common_saved))), messages)
+        assertEquals(2, loadCalls)
+        assertEquals(listOf(42), opened)
     }
 
     @Test
-    fun `a successful refresh replaces the content and ends refreshing`() = runTest {
-        val updated = listOf(ApartmentItem(id = 1, name = "Chmielna", rooms = listOf("A")))
-        val viewModel = viewModel(ApiResult.Success(apartments), ApiResult.Success(updated))
+    fun `a create validation failure maps name to the field and keeps the form open with the banner`() = runTest {
+        val failure = ApiResult.ServerError("VALIDATION_FAILED", "Nieprawidłowe dane", listOf("name: Nazwa jest za długa"))
+        val viewModel = viewModel(ApiResult.Success(apartments), createResult = failure)
+        val opened = collectOpenedApartments(viewModel)
         advanceUntilIdle()
 
-        viewModel.refresh()
+        viewModel.openCreateForm()
+        viewModel.onNameChange("Nowe")
+        viewModel.submitName()
         advanceUntilIdle()
 
+        val form = checkNotNull(viewModel.nameForm.value)
+        assertEquals(false, form.inProgress)
+        assertEquals(UiText.Raw("Nazwa jest za długa"), form.name.visibleError)
         assertEquals(
-            ApartmentsUiState.Content(items = updated),
-            viewModel.state.value,
+            UserMessage(UiText.Resource(R.string.apartments_name_save_failed), UiText.Raw("Nieprawidłowe dane")),
+            form.banner,
         )
-    }
-
-    @Test
-    fun `a refresh while the first load is running is ignored`() = runTest {
-        val viewModel = viewModel(ApiResult.Success(apartments))
-
-        viewModel.refresh()
-        advanceUntilIdle()
-
         assertEquals(1, loadCalls)
-        assertEquals(
-            ApartmentsUiState.Content(items = apartments),
-            viewModel.state.value,
-        )
+        assertTrue(opened.isEmpty())
+    }
+
+    @Test
+    fun `an invalid name is not sent`() = runTest {
+        val viewModel = viewModel(ApiResult.Success(apartments))
+        advanceUntilIdle()
+
+        viewModel.openCreateForm()
+        viewModel.submitName()
+        advanceUntilIdle()
+
+        assertTrue(createdNames.isEmpty())
+        assertEquals(UiText.Resource(R.string.apartments_name_required), viewModel.nameForm.value?.name?.visibleError)
     }
 }

@@ -93,4 +93,11 @@ class KeycloakTokenClientTest {
         assertEquals("r", request.form()["refresh_token"])
         assertEquals("mieszkanie_android", request.form()["client_id"])
     }
+
+    @Test
+    fun `tokens never print their values`() {
+        val text = AuthTokens(accessToken = "secret-access", refreshToken = "secret-refresh", expiresAtEpochSeconds = 42).toString()
+
+        assertEquals("AuthTokens(expiresAtEpochSeconds=42)", text)
+    }
 }

@@ -29,7 +29,7 @@ suspend fun <T : Any> apiCall(block: suspend () -> HttpResponse<T>): ApiResult<T
         ApiResult.NetworkError
     } catch (e: Exception) {
         Log.w(TAG, "Unexpected API failure", e)
-        ApiResult.ServerError(null)
+        ApiResult.ServerError(code = null, message = null, details = emptyList())
     }
 
 fun failureResult(status: Int, bodyText: String?): ApiResult<Nothing> {
@@ -40,5 +40,5 @@ fun failureResult(status: Int, bodyText: String?): ApiResult<Nothing> {
         ?.takeIf { it.isNotBlank() }
         ?.let { runCatching { apiJson.decodeFromString<ApiError>(it) }.getOrNull() }
     Log.w(TAG, "API error: status=$status code=${error?.code}")
-    return ApiResult.ServerError(error?.message)
+    return ApiResult.ServerError(code = error?.code, message = error?.message, details = error?.details.orEmpty())
 }
