@@ -1,3 +1,4 @@
+import java.util.Properties
 import javax.inject.Inject
 
 plugins {
@@ -15,6 +16,15 @@ if (pushEnabled) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+// release.properties is gitignored; it holds the production addresses and the signing key (see README).
+val releaseProperties = Properties().apply {
+    val source = rootProject.file("release.properties")
+    if (source.exists()) source.reader().use { load(it) }
+}
+fun releaseValue(name: String) = releaseProperties.getProperty(name)?.trim().orEmpty()
+
+val releaseKeystore = releaseValue("KEYSTORE_FILE").takeIf { it.isNotEmpty() }?.let { rootProject.file(it) }
+
 android {
     namespace = "pl.chodan.mieszkania"
     compileSdk = 37
@@ -24,7 +34,17 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
+        buildConfigField("boolean", "PUSH_ENABLED", "$pushEnabled")
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystore
+            storePassword = releaseValue("KEYSTORE_PASSWORD")
+            keyAlias = releaseValue("KEY_ALIAS")
+            keyPassword = releaseValue("KEY_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -33,7 +53,13 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"http://localhost:8080\"")
             buildConfigField("String", "OIDC_ISSUER", "\"http://localhost:8081/realms/mieszkanie_realm\"")
             buildConfigField("String", "OIDC_CLIENT_ID", "\"mieszkanie_android\"")
-            buildConfigField("boolean", "PUSH_ENABLED", "$pushEnabled")
+        }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+            listOf("API_BASE_URL", "OIDC_ISSUER", "OIDC_CLIENT_ID").forEach { name ->
+                buildConfigField("String", name, "\"${releaseValue(name)}\"")
+            }
         }
     }
 
@@ -91,10 +117,36 @@ val syncGeneratedKotlin = tasks.register<SyncGeneratedKotlin>("syncGeneratedKotl
 }
 
 androidComponents {
-    beforeVariants(selector().withBuildType("release")) { it.enable = false }
     onVariants { variant ->
         variant.sources.kotlin?.addGeneratedSourceDirectory(syncGeneratedKotlin, SyncGeneratedKotlin::outputDir)
     }
+}
+
+// Stops a release build early instead of producing an APK that cannot reach the server.
+val releaseProblems = buildList {
+    listOf("API_BASE_URL", "OIDC_ISSUER", "OIDC_CLIENT_ID", "KEYSTORE_FILE", "KEYSTORE_PASSWORD", "KEY_ALIAS", "KEY_PASSWORD")
+        .filter { releaseValue(it).isEmpty() }
+        .forEach { add("$it is empty") }
+    listOf("API_BASE_URL", "OIDC_ISSUER")
+        .filter { releaseValue(it).isNotEmpty() }
+        .forEach {
+            if (!releaseValue(it).startsWith("https://")) add("$it must start with https://")
+            if (releaseValue(it).endsWith("/")) add("$it must not end with /")
+        }
+    if (releaseKeystore != null && !releaseKeystore.isFile) add("KEYSTORE_FILE does not exist: $releaseKeystore")
+}
+
+val validateReleaseConfig = tasks.register("validateReleaseConfig") {
+    val problems = releaseProblems
+    doLast {
+        if (problems.isNotEmpty()) {
+            throw GradleException("android/release.properties:\n" + problems.joinToString("\n") { "  - $it" })
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == "preReleaseBuild") dependsOn(validateReleaseConfig)
 }
 
 dependencies {

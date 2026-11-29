@@ -1,0 +1,14 @@
+# Skopiuj jako release.properties (ten plik jest w .gitignore) i uzupełnij. Instrukcja: README.md, sekcja „Wydanie release”.
+# Bez cudzysłowów. W ścieżkach używaj /, a znak \ w haśle zapisz jako \\
+
+# Adresy produkcyjne: https, bez / na końcu
+API_BASE_URL=
+# https://<keycloak>/realms/<realm>, dokładnie jak pole "issuer" w .well-known/openid-configuration
+OIDC_ISSUER=
+OIDC_CLIENT_ID=mieszkanie_android
+
+# Klucz podpisujący APK
+KEYSTORE_FILE=
+KEYSTORE_PASSWORD=
+KEY_ALIAS=mieszkania
+KEY_PASSWORD=

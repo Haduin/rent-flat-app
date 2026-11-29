@@ -2,4 +2,8 @@ build/
 .idea/
 *.iml
 captures/
+google-services-debug.json
 google-services.json
+release.properties
+*.jks
+*.keystore

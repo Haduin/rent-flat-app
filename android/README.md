@@ -1,4 +1,4 @@
-# Aplikacja Android (demo, debug)
+# Aplikacja Android
 
 ## Opis
 
@@ -10,7 +10,7 @@ Natywny klient Android (Kotlin, Jetpack Compose) tego samego backendu co fronten
 - wspólny wybór miesiąca dla Wpłat i Kosztów oraz odświeżanie list przez przeciągnięcie,
 - powiadomienia push o potwierdzonych wpłatach (opcjonalne, zobacz „Powiadomienia push”).
 
-Aplikacja istnieje wyłącznie w wariancie debug (`pl.chodan.mieszkania.debug`) i jest instalowana przez ADB na emulatorze. Łączy się z lokalnym stackiem (`db/docker-compose.yaml` i backend) przez tunel `adb reverse`. Wariant release jest wyłączony w buildzie.
+Wariant debug (`pl.chodan.mieszkania.debug`, „Mieszkania (debug)”) łączy się z lokalnym stackiem (`db/docker-compose.yaml` i backend) przez tunel `adb reverse`. Wariant release (`pl.chodan.mieszkania`, „Mieszkania”) łączy się z serwerami produkcyjnymi i jest instalowany ręcznie z pliku APK (zobacz „Wydanie release”). Oba mogą być zainstalowane obok siebie.
 
 To osobny build Gradle (`android/`, jeden moduł `:app`), niezależny od `backend/` i `frontend/`.
 
@@ -185,6 +185,37 @@ cd android
 ./gradlew :app:testDebugUnitTest
 ```
 
+## Wydanie release
+
+### Jednorazowo
+
+1. **Klucz podpisujący** (`keytool` jest częścią JDK; można też użyć tego z `jbr\bin` Android Studio):
+
+   ```powershell
+   New-Item -ItemType Directory -Force C:\klucze
+   & "C:\Program Files\Java\jdk-21\bin\keytool.exe" -genkeypair -v -keystore C:\klucze\mieszkania.jks -alias mieszkania -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+   Zrób kopię pliku i hasła poza komputerem. Bez nich nie da się zaktualizować zainstalowanej aplikacji, trzeba ją odinstalować.
+2. **`android/release.properties`** (jest w `.gitignore`; wzór w `release.properties.example`). `KEYSTORE_FILE=C:/klucze/mieszkania.jks`, a `KEY_PASSWORD` to to samo co `KEYSTORE_PASSWORD` (keytool nie pyta o osobne).
+3. **Firebase:** w tym samym projekcie dodaj aplikacje `pl.chodan.mieszkania` i `pl.chodan.mieszkania.debug`, potem pobierz `google-services.json` i zapisz w `android/app/`. Plik musi zawierać obie, inaczej build brakującego wariantu kończy się błędem „No matching client found for package name”. Bez pliku release buduje się z wyłączonymi powiadomieniami.
+4. **Keycloak produkcyjny:** klient `mieszkanie_android` (*Client authentication* Off, *Direct access grants*), scope `basic` (Default) i `offline_access` (Optional), użytkownicy z rolą `offline_access`, włączone *Offline Session Max* i *Brute force detection*. Sprawdź w *Client scopes → Evaluate*, że access token tego klienta i klienta webowego zawiera `sub`.
+5. **Backend produkcyjny:** kopia bazy, nowy obraz z własnym tagiem, plik konta serwisowego Firebase na serwerze i `FCM_CREDENTIALS_PATH` w compose (zobacz `backend/README.md`). Frontend i backend powinny pochodzić z tego samego stanu kodu co aplikacja.
+
+### Przy każdym wydaniu
+
+1. Podnieś `versionCode` (i `versionName`) w `app/build.gradle.kts`.
+2. Zbuduj:
+
+   ```powershell
+   cd android
+   .\gradlew :app:assembleRelease
+   ```
+
+3. Zainstaluj `android/app/build/outputs/apk/release/app-release.apk`: `adb install -r <ścieżka>` albo skopiuj na telefon, otwórz i zezwól na instalację z tego źródła.
+
+Brak wartości w `release.properties`, adres bez `https://` albo brak pliku klucza zatrzymują build z listą problemów. Wariant debug nie potrzebuje tego pliku.
+
 ## Diagnostyka
 
 | Objaw | Przyczyna | Rozwiązanie |
@@ -205,9 +236,9 @@ cd android
 
 - **Logowanie hasłem w aplikacji to kompromis tylko dla demo debug.** Aplikacja widzi hasło użytkownika i wysyła je do Keycloaka (Resource Owner Password Credentials grant). RFC 8252 odradza ten przepływ w aplikacjach natywnych, a OAuth 2.1 go usuwa. Nie działa przy nim SSO z przeglądarką, 2FA ani zewnętrzni dostawcy tożsamości. Wersja produkcyjna powinna wrócić do logowania w przeglądarce (Custom Tab, Authorization Code + PKCE); zobacz poprawkę do ADR-002 w `.maister/tasks/development/2026-11-17-android-compose-demo-app/analysis/research-context/decision-log.md`.
 - **Sesja offline.** Aplikacja loguje się ze scope `offline_access`, więc limity SSO (Session Idle 30 min, Session Max 10 h) jej nie dotyczą. Przy ustawieniach domyślnych realmu sesja wygasa dopiero po 30 dniach bez odświeżenia tokenu (Offline Session Idle) i nie ma maksymalnego czasu życia (Offline Session Max wyłączone). Odświeżenie następuje przy korzystaniu z aplikacji i przy sprawdzaniu sesji przed pokazaniem powiadomienia. Wygaśnięcie access tokenu (5 min) jest niewidoczne, bo aplikacja odświeża go zawczasu. Gdy sesja offline wygaśnie albo zostanie unieważniona, aplikacja prosi o ponowne logowanie z banerem „Sesja wygasła…”. Powiadomienia same odnawiają sesję, więc na produkcji warto włączyć Offline Session Max (zobacz „Czas życia sesji offline” i „Zgubione urządzenie” w sekcji „Konfiguracja Keycloaka”). Wylogowanie w aplikacji, a także zakończenie sesji po odrzuceniu jej przez backend (401), wysyła do Keycloaka żądanie unieważnienia sesji offline. To jedna próba bez ponawiania: jeśli Keycloak jest wtedy nieosiągalny, aplikacja usuwa tokeny lokalnie, a sesja zostaje na serwerze do wygaśnięcia (można ją usunąć w konsoli administracyjnej). Zmiana czasów sesji realmu nie wchodzi w zakres demo.
-- Tylko wariant debug, instalowany przez ADB. Nie ma wariantu release, podpisywania, R8 ani dystrybucji.
+- Wydanie release jest instalowane ręcznie z APK. Nie ma R8, sklepu ani automatycznego wydawania.
 - Ruch bez TLS (cleartext) jest dozwolony tylko w wariancie debug i tylko dla `localhost` / `127.0.0.1` (`src/debug/res/xml/network_security_config.xml`).
-- Działa tylko przez tunel `adb reverse` (emulator albo telefon po USB). Telefon połączony samym Wi-Fi nie jest obsługiwany.
+- Wariant debug działa tylko przez tunel `adb reverse` (emulator albo telefon po USB). Telefon połączony samym Wi-Fi nie jest obsługiwany.
 - Backend nie filtruje danych po użytkowniku, więc każdy użytkownik realmu widzi wszystkie mieszkania. Wystarcza to dla demo jednoosobowego, ale blokuje szerszą dystrybucję.
 - Zakres funkcji odpowiada widokom web v2 (`/protected/v2`). Poza zakresem są: usuwanie osób, lista wszystkich wpłat (bez podziału na miesiące) i praca offline.
 - Tylko jasny motyw. Aplikacja ignoruje systemowy tryb ciemny.

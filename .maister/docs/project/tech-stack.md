@@ -2,7 +2,7 @@
 
 ## Overview
 
-Mieszkania is a full-stack rental/apartment management system: a Kotlin/Ktor REST API backend with a React/TypeScript SPA frontend, backed by PostgreSQL and secured via Keycloak. A native Android client (Kotlin/Jetpack Compose) exists as a debug-only demo of the same backend.
+Mieszkania is a full-stack rental/apartment management system: a Kotlin/Ktor REST API backend with a React/TypeScript SPA frontend, backed by PostgreSQL and secured via Keycloak. A native Android client (Kotlin/Jetpack Compose) consumes the same backend (debug build for the local stack, manually installed release APK for production).
 
 ## Backend
 
@@ -38,7 +38,7 @@ Mieszkania is a full-stack rental/apartment management system: a Kotlin/Ktor RES
 
 **Rationale**: The frontend API client is generated directly from the backend's OpenAPI schema via openapi-generator-cli, keeping the two in sync without hand-written API bindings.
 
-## Android (debug-only demo)
+## Android (debug build and manual release APK)
 
 Standalone Gradle build in `android/` (single `:app` module), independent of `backend/` and `frontend/`. Versions are pinned in `android/gradle/libs.versions.toml`; setup and runbook are in `android/README.md`.
 

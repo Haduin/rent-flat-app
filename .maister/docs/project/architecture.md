@@ -6,7 +6,7 @@ Mieszkania is one REST backend with two clients:
 
 - **Backend** (`backend/`): Kotlin/Ktor REST API, feature-modularized, backed by PostgreSQL via Exposed.
 - **Frontend** (`frontend/`): React/TypeScript SPA consuming the backend through a generated OpenAPI client.
-- **Android** (`android/`): native Kotlin/Jetpack Compose client, a debug-only demo with web v2 parity (Dashboard, Mieszkania, Osoby, Szablony, Koszty, Wpłaty, Kontrakty and their actions) consuming the same backend through a generated OpenAPI client.
+- **Android** (`android/`): native Kotlin/Jetpack Compose client, a client with web v2 parity (debug build for the local stack, manually installed release APK for production) (Dashboard, Mieszkania, Osoby, Szablony, Koszty, Wpłaty, Kontrakty and their actions) consuming the same backend through a generated OpenAPI client.
 
 Backend and frontend are independently containerized; all clients talk to the backend over HTTP. Authentication is delegated to a shared Keycloak instance (OIDC/JWT), and every client presents tokens with the same issuer (`http://localhost:8081/realms/mieszkanie_realm` locally).
 
@@ -76,7 +76,7 @@ ui/           — theme, components kit, form kit (validators/field state), form
 - Hilt wires the graph; ViewModels call the generated API through `apiCall`, which maps responses to `ApiResult` (backend `ApiError` messages or app copy).
 - Auth is an in-app password login: a Ktor token client calls Keycloak directly (`grant_type=password` as public client `mieszkanie_android`, `grant_type=refresh_token`, `POST .../logout`). Tokens are stored in DataStore, encrypted with an Android Keystore AES-GCM key, and the Ktor bearer plugin attaches and refreshes them. This is a debug-demo compromise (the app sees the password; no browser SSO or 2FA); a production build should return to a browser-based Authorization Code + PKCE flow.
 - Push (optional): FCM data messages are formatted on the device and shown only with a live session; a tap opens Wpłaty on the payment's month. The google-services plugin is applied, and push enabled (`BuildConfig.PUSH_ENABLED`), only when the gitignored `app/google-services.json` exists.
-- Debug only: cleartext is allowed only for `localhost` in `src/debug`, and the emulator reaches the local backend and Keycloak through `adb reverse` so the token issuer matches the one the backend expects.
+- Debug build: cleartext is allowed only for `localhost` in `src/debug`, and the emulator reaches the local backend and Keycloak through `adb reverse` so the token issuer matches the one the backend expects.
 
 ## Data flow
 
