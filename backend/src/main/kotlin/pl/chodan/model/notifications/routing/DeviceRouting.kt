@@ -10,6 +10,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
+import pl.chodan.context.actorSubject
 import pl.chodan.error.ErrorCode
 import pl.chodan.error.errors
 import pl.chodan.model.notifications.dto.RegisterDeviceRequest

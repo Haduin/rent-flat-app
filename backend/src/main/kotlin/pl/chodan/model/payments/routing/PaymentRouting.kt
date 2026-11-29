@@ -16,7 +16,7 @@ import pl.chodan.error.errors
 import pl.chodan.error.intParam
 import pl.chodan.error.optionalEnumQuery
 import pl.chodan.error.yearMonthQuery
-import pl.chodan.model.notifications.routing.actorSubject
+import pl.chodan.context.actorSubject
 import pl.chodan.model.payments.dto.PaymentDTO
 import pl.chodan.model.payments.dto.PaymentEdit
 import pl.chodan.model.payments.dto.PaymentHistoryWithPersonDTO

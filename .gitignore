@@ -10,7 +10,7 @@ build/
 .factorypath
 .project
 .settings
-.springBeansto
+.springBeans
 .sts4-cache
 bin/
 !**/src/main/**/bin/

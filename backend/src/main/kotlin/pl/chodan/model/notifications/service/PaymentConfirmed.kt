@@ -3,12 +3,7 @@ package pl.chodan.model.notifications.service
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-/** Something users are notified about; [data] is the structured payload the client formats. */
-interface NotificationEvent {
-    val type: String
-    val data: Map<String, String>
-}
-
+/** A payment that became paid; [data] is the structured payload the client formats. */
 data class PaymentConfirmed(
     val paymentId: Int,
     val tenantName: String,
@@ -17,10 +12,10 @@ data class PaymentConfirmed(
     val apartmentName: String?,
     val roomName: String,
     val month: String,
-) : NotificationEvent {
-    override val type = "PAYMENT_CONFIRMED"
+) {
+    val type = "PAYMENT_CONFIRMED"
 
-    override val data: Map<String, String>
+    val data: Map<String, String>
         get() = buildMap {
             put("type", type)
             put("paymentId", paymentId.toString())

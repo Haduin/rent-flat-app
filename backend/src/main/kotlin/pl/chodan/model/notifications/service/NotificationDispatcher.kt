@@ -16,7 +16,7 @@ class NotificationDispatcher(
      * Pushes [event] to every device not owned by [actorSub]. Returns at once and never fails the caller.
      * Call it only after the change behind the event is committed, never inside `dbQuery`.
      */
-    fun publish(event: NotificationEvent, actorSub: String) {
+    fun publish(event: PaymentConfirmed, actorSub: String) {
         scope.launch {
             try {
                 val tokens = deviceService.tokensExcept(actorSub)
@@ -26,7 +26,7 @@ class NotificationDispatcher(
                 throw e
             } catch (e: Exception) {
                 logger.error(
-                    "Nie udało się wysłać powiadomienia {} dla płatności {}", event.type, event.data["paymentId"], e
+                    "Nie udało się wysłać powiadomienia {} dla płatności {}", event.type, event.paymentId, e
                 )
             }
         }

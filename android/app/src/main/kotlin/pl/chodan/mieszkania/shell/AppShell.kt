@@ -40,6 +40,7 @@ fun AppShell(viewModel: ShellViewModel) {
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val month by viewModel.month.collectAsStateWithLifecycle()
     val askNotificationPermission by viewModel.askNotificationPermission.collectAsStateWithLifecycle()
+    val isLoggingOut by viewModel.isLoggingOut.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var isMoreSheetVisible by rememberSaveable { mutableStateOf(false) }
     var isLogoutConfirmVisible by rememberSaveable { mutableStateOf(false) }
@@ -129,11 +130,9 @@ fun AppShell(viewModel: ShellViewModel) {
             text = stringResource(R.string.logout_dialog_text),
             confirmLabel = stringResource(R.string.logout_dialog_confirm),
             dismissLabel = stringResource(R.string.logout_dialog_dismiss),
-            onConfirm = {
-                isLogoutConfirmVisible = false
-                viewModel.logout()
-            },
+            onConfirm = viewModel::logout,
             onDismiss = { isLogoutConfirmVisible = false },
+            inProgress = isLoggingOut,
         )
     }
 }

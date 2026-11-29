@@ -194,6 +194,7 @@ class ShellViewModelTest {
         val viewModel = viewModel()
 
         viewModel.logout()
+        assertTrue(viewModel.isLoggingOut.value)
         advanceUntilIdle()
 
         assertEquals(listOf("fcm-token"), unregistered)

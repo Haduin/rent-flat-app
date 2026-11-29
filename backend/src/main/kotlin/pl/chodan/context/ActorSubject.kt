@@ -1,8 +1,7 @@
-package pl.chodan.model.notifications.routing
+package pl.chodan.context
 
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
-import pl.chodan.context.KtorUserDetailsPrincipal
 import pl.chodan.error.ApiException
 import pl.chodan.error.ErrorCode
 

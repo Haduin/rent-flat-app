@@ -100,6 +100,13 @@ Unieważnienie sesji offline w konsoli administracyjnej:
 2. W wierszu klienta `mieszkanie_android` (z dopiskiem „Offline Token”) wybierz *Revoke*. Unieważnia to sesje offline tego użytkownika w tym kliencie na wszystkich jego urządzeniach.
 3. Jeśli hasło mogło być znane znalazcy, zmień je (*Credentials* → *Reset password*). Nie zakładaj, że sama zmiana hasła albo wylogowanie w zakładce *Sessions* zastępuje krok 2.
 4. Odśwież zakładkę *Consents* i sprawdź, że wpisu „Offline Token” już nie ma.
+5. Usuń urządzenia użytkownika z listy odbiorców powiadomień. Unieważnienie sesji tego nie robi, więc bez tego kroku backend nadal wysyła na telefon najemców i kwoty. W bazie aplikacji wykonaj (identyfikator to pole *ID* na stronie użytkownika w konsoli):
+
+   ```sql
+   DELETE FROM flat.push_device WHERE user_subject = '<ID użytkownika>';
+   ```
+
+   Usuwa to wszystkie jego urządzenia; pozostałe zarejestrują się ponownie przy następnym uruchomieniu aplikacji z ważną sesją. Ten sam krok wykonaj, gdy wyłączasz lub usuwasz użytkownika.
 
 Wydany wcześniej access token działa jeszcze do wygaśnięcia (5 min). Telefon bez sieci może do czasu ponownego połączenia uznawać sesję za ważną.
 

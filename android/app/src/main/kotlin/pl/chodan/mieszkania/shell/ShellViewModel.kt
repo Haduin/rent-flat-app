@@ -90,7 +90,13 @@ class ShellViewModel @Inject constructor(
         viewModelScope.launch { notificationPermissionStore.markAsked() }
     }
 
+    private val mutableIsLoggingOut = MutableStateFlow(false)
+
+    /** Never reset: the logout ends this shell. */
+    val isLoggingOut: StateFlow<Boolean> = mutableIsLoggingOut.asStateFlow()
+
     fun logout() {
+        mutableIsLoggingOut.value = true
         // A link left pending belongs to the session the user is ending.
         pendingDeepLinks.consume()
         viewModelScope.launch { pushRegistrar.unregisterThenLogout() }
