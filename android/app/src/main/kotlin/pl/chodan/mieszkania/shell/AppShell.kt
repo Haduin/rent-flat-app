@@ -39,6 +39,7 @@ import pl.chodan.mieszkania.ui.theme.LocalExtraColors
 fun AppShell(viewModel: ShellViewModel) {
     val tabs by viewModel.tabs.collectAsStateWithLifecycle()
     val month by viewModel.month.collectAsStateWithLifecycle()
+    val askNotificationPermission by viewModel.askNotificationPermission.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var isMoreSheetVisible by rememberSaveable { mutableStateOf(false) }
     var isLogoutConfirmVisible by rememberSaveable { mutableStateOf(false) }
@@ -65,6 +66,11 @@ fun AppShell(viewModel: ShellViewModel) {
     BackHandler(enabled = 1 == tabs.visibleStack.size && Tab.Dashboard != tabs.selectedTab) {
         viewModel.selectTab(Tab.Dashboard)
     }
+
+    NotificationPermissionEffect(
+        shouldAsk = askNotificationPermission,
+        onAsked = viewModel::markNotificationPermissionAsked,
+    )
 
     CompositionLocalProvider(LocalSnackbarHost provides snackbarHostState) {
         Scaffold(

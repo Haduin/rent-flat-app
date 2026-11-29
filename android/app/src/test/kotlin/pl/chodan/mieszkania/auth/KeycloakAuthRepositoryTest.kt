@@ -2,6 +2,7 @@ package pl.chodan.mieszkania.auth
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,11 +35,15 @@ class KeycloakAuthRepositoryTest {
 
     private val tokens = AuthTokens(accessToken = "a", refreshToken = "r", expiresAtEpochSeconds = Long.MAX_VALUE)
     private val serverLogoutPath = CompletableDeferred<String>()
+    private val serverLogoutToken = CompletableDeferred<String?>()
+    private var serverLogoutResponse = CompletableDeferred(Unit)
 
     private fun TestScope.repository(store: TokenStore) = KeycloakAuthRepository(
         tokenClient = KeycloakTokenClient(
             MockEngine { request ->
                 serverLogoutPath.complete(request.url.encodedPath)
+                serverLogoutToken.complete((request.body as FormDataContent).formData["refresh_token"])
+                serverLogoutResponse.await()
                 respond("", HttpStatusCode.NoContent)
             },
         ),
@@ -83,5 +88,21 @@ class KeycloakAuthRepositoryTest {
         assertEquals(SessionState.LoggedOut(expired = false), repository.session.value)
         assertNull(store.stored)
         assertEquals("/realms/mieszkanie_realm/protocol/openid-connect/logout", serverLogoutPath.await())
+    }
+
+    @Test
+    fun `expiring the session revokes the token on the server without waiting for the answer`() = runTest {
+        serverLogoutResponse = CompletableDeferred()
+        val store = FakeTokenStore(tokens)
+        val repository = repository(store)
+
+        repository.expireSession()
+
+        assertEquals(SessionState.LoggedOut(expired = true), repository.session.value)
+        assertNull(store.stored)
+        assertEquals("/realms/mieszkanie_realm/protocol/openid-connect/logout", serverLogoutPath.await())
+        assertEquals("r", serverLogoutToken.await())
+        // The request is still unanswered, so this would hang if it were sent under the repository's mutex.
+        assertNull(repository.accessToken())
     }
 }

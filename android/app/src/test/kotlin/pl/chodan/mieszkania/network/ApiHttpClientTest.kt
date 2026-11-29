@@ -14,9 +14,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.chodan.mieszkania.api.apis.ContractsApi
+import pl.chodan.mieszkania.api.apis.DevicesApi
 import pl.chodan.mieszkania.api.infrastructure.wrap
 import pl.chodan.mieszkania.api.models.DeleteContractDTO
 import pl.chodan.mieszkania.auth.FakeAuthRepository
+import pl.chodan.mieszkania.push.PushModule
 
 class ApiHttpClientTest {
 
@@ -90,6 +92,29 @@ class ApiHttpClientTest {
                 """{"contractId":7,"terminationDate":"2026-11-30","depositReturned":true,"positiveCancel":false,"description":"Wyprowadzka"}""",
             ),
             Json.parseToJsonElement(request.body.toByteArray().decodeToString()),
+        )
+    }
+
+    @Test
+    fun `registering and unregistering a device send POST and DELETE with a JSON body`() = runTest {
+        val client = apiHttpClient(
+            MockEngine { request ->
+                requests += request
+                respond("", HttpStatusCode.NoContent)
+            },
+            authRepository,
+        )
+        val api = DevicesApi("http://localhost", client)
+
+        assertEquals(ApiResult.Success(Unit), PushModule.provideRegisterDeviceToken(api)("fcm-token"))
+        assertEquals(ApiResult.Success(Unit), PushModule.provideUnregisterDeviceToken(api)("fcm-token"))
+
+        assertEquals(listOf(HttpMethod.Post, HttpMethod.Delete), requests.map { it.method })
+        assertEquals(listOf("/devices", "/devices"), requests.map { it.url.encodedPath })
+        assertEquals(
+            listOf("""{"token":"fcm-token","platform":"ANDROID"}""", """{"token":"fcm-token"}""")
+                .map { Json.parseToJsonElement(it) },
+            requests.map { Json.parseToJsonElement(it.body.toByteArray().decodeToString()) },
         )
     }
 }

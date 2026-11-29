@@ -9,6 +9,12 @@ plugins {
     alias(libs.plugins.openapi.generator)
 }
 
+// google-services.json is gitignored; without it the app builds with push notifications disabled.
+val pushEnabled = file("google-services.json").exists()
+if (pushEnabled) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "pl.chodan.mieszkania"
     compileSdk = 37
@@ -27,6 +33,7 @@ android {
             buildConfigField("String", "API_BASE_URL", "\"http://localhost:8080\"")
             buildConfigField("String", "OIDC_ISSUER", "\"http://localhost:8081/realms/mieszkanie_realm\"")
             buildConfigField("String", "OIDC_CLIENT_ID", "\"mieszkanie_android\"")
+            buildConfigField("boolean", "PUSH_ENABLED", "$pushEnabled")
         }
     }
 
@@ -110,6 +117,9 @@ dependencies {
     implementation(libs.ktor.client.logging)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

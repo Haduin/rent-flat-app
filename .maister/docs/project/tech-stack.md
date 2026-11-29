@@ -14,6 +14,7 @@ Mieszkania is a full-stack rental/apartment management system: a Kotlin/Ktor RES
 | Dependency injection | Koin | 4.1.0 |
 | Database | PostgreSQL | 16.2 |
 | Authentication | JWT via Keycloak (OIDC) | Keycloak 26.8.2 |
+| Push sending | Firebase Admin SDK (FCM), enabled by `FCM_CREDENTIALS_PATH` | 9.12.0 |
 | API docs | OpenAPI / Swagger (auto-generated from routing) | — |
 | Build tool | Gradle (wrapper) | 8.14.4 |
 | Testing | JUnit, MockK, Testcontainers | — |
@@ -53,6 +54,7 @@ Standalone Gradle build in `android/` (single `:app` module), independent of `ba
 | API client | openapi-generator (`kotlin`, library `multiplatform`) from the committed `android/openapi/openapi.json` | 7.27.0 |
 | Auth | Hand-written Ktor Keycloak token client (password grant, refresh-token grant, logout); no AppAuth | — |
 | Session storage | DataStore Preferences, encrypted with an Android Keystore AES-GCM key | DataStore 1.3.0 |
+| Push | Firebase Cloud Messaging (BOM); google-services plugin applied only when `app/google-services.json` exists | BOM 35.2.0 / 4.4.4 |
 | Testing | JUnit 4, kotlinx-coroutines-test, ktor-client-mock (JVM unit tests only) | 4.13.2 / 1.11.0 / 3.6.1 |
 
 **Rationale**: The generated client keeps the app in sync with the backend's OpenAPI schema, as on the frontend. The in-app password login (Keycloak client `mieszkanie_android`, direct access grants on) is a debug-demo compromise; a production build should return to a browser-based Authorization Code + PKCE flow.

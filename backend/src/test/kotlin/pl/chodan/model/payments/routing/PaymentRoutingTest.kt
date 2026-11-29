@@ -13,6 +13,7 @@ import org.koin.dsl.module
 import pl.chodan.database.PaymentStatus
 import pl.chodan.error.ApiError
 import pl.chodan.error.ErrorCode
+import pl.chodan.model.notifications.service.PaymentConfirmed
 import pl.chodan.model.payments.dto.PaymentDTO
 import pl.chodan.model.payments.dto.PaymentEdit
 import pl.chodan.model.payments.dto.PaymentHistoryWithPersonDTO
@@ -147,10 +148,10 @@ class PaymentRoutingTest {
     }
 
     @Test
-    fun `POST payments confirm confirms a payment`() = testApplication {
+    fun `POST payments confirm passes the actor subject to the service`() = testApplication {
         setup()
         val dto = PaymentConfirmationDTO(paymentId = 1, paymentDate = "2026-08-04", payedAmount = 2000.0)
-        coEvery { paymentService.confirmPayment(dto) } returns Unit
+        coEvery { paymentService.confirmPayment(dto, "test-sub") } returns mockk<PaymentConfirmed>()
 
         val response = client.post("/payments/confirm") {
             testAuthHeader()
@@ -159,7 +160,7 @@ class PaymentRoutingTest {
         }
 
         assertEquals(HttpStatusCode.NoContent, response.status)
-        coVerify(exactly = 1) { paymentService.confirmPayment(dto) }
+        coVerify(exactly = 1) { paymentService.confirmPayment(dto, "test-sub") }
     }
 
     @Test
@@ -179,10 +180,10 @@ class PaymentRoutingTest {
     }
 
     @Test
-    fun `POST payments split records a split payment`() = testApplication {
+    fun `POST payments split passes the actor subject to the service`() = testApplication {
         setup()
         val dto = PaymentSplitDTO(paymentId = 1, amount = 800.0, paymentDate = "2026-08-08")
-        coEvery { paymentService.splitPayment(dto) } returns 1
+        coEvery { paymentService.splitPayment(dto, "test-sub") } returns null
 
         val response = client.post("/payments/split") {
             testAuthHeader()
@@ -191,7 +192,7 @@ class PaymentRoutingTest {
         }
 
         assertEquals(HttpStatusCode.NoContent, response.status)
-        coVerify(exactly = 1) { paymentService.splitPayment(dto) }
+        coVerify(exactly = 1) { paymentService.splitPayment(dto, "test-sub") }
     }
 
     @Test
@@ -208,7 +209,7 @@ class PaymentRoutingTest {
         assertEquals(HttpStatusCode.BadRequest, response.status)
         val error = Json.decodeFromString<ApiError>(response.bodyAsText())
         assertEquals(listOf("amount: kwota wpłaty musi być większa od 0"), error.details)
-        coVerify(exactly = 0) { paymentService.splitPayment(any()) }
+        coVerify(exactly = 0) { paymentService.splitPayment(any(), any()) }
     }
 
     @Test
@@ -247,13 +248,13 @@ class PaymentRoutingTest {
     fun `domain errors of each endpoint map to their status and code`() = testApplication {
         setup()
         coEvery { paymentService.editPayment(match { 99 == it.paymentId }) } throws PaymentError.NotFound(99)
-        coEvery { paymentService.confirmPayment(match { 99 == it.paymentId }) } throws PaymentError.NotFound(99)
-        coEvery { paymentService.confirmPayment(match { 8 == it.paymentId }) } throws
+        coEvery { paymentService.confirmPayment(match { 99 == it.paymentId }, any()) } throws PaymentError.NotFound(99)
+        coEvery { paymentService.confirmPayment(match { 8 == it.paymentId }, any()) } throws
                 PaymentError.NotConfirmable(PaymentStatus.PAID)
-        coEvery { paymentService.splitPayment(match { 99 == it.paymentId }) } throws PaymentError.NotFound(99)
-        coEvery { paymentService.splitPayment(match { 8 == it.paymentId }) } throws
+        coEvery { paymentService.splitPayment(match { 99 == it.paymentId }, any()) } throws PaymentError.NotFound(99)
+        coEvery { paymentService.splitPayment(match { 8 == it.paymentId }, any()) } throws
                 PaymentError.NotSplittable(PaymentStatus.CANCELLED)
-        coEvery { paymentService.splitPayment(match { 7 == it.paymentId }) } throws
+        coEvery { paymentService.splitPayment(match { 7 == it.paymentId }, any()) } throws
                 PaymentError.Overpaid(100.toBigDecimal())
         coEvery { paymentService.getPaymentSplits(99) } throws PaymentError.NotFound(99)
         coEvery { paymentService.editPayment(match { 8 == it.paymentId }) } throws

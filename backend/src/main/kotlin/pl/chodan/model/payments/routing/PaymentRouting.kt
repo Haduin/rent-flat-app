@@ -16,6 +16,7 @@ import pl.chodan.error.errors
 import pl.chodan.error.intParam
 import pl.chodan.error.optionalEnumQuery
 import pl.chodan.error.yearMonthQuery
+import pl.chodan.model.notifications.routing.actorSubject
 import pl.chodan.model.payments.dto.PaymentDTO
 import pl.chodan.model.payments.dto.PaymentEdit
 import pl.chodan.model.payments.dto.PaymentHistoryWithPersonDTO
@@ -84,7 +85,7 @@ fun Application.configurePaymentRouting() {
                     request { body<PaymentConfirmationDTO> { description = "Payment confirmation payload" } }
                     response { code(HttpStatusCode.NoContent) { description = "Payment confirmed" } }
                 }) {
-                    paymentService.confirmPayment(call.receive<PaymentConfirmationDTO>())
+                    paymentService.confirmPayment(call.receive<PaymentConfirmationDTO>(), call.actorSubject())
                     call.respond(HttpStatusCode.NoContent)
                 }
 
@@ -109,7 +110,7 @@ fun Application.configurePaymentRouting() {
                     request { body<PaymentSplitDTO> { description = "Split payment payload" } }
                     response { code(HttpStatusCode.NoContent) { description = "Split payment recorded" } }
                 }) {
-                    paymentService.splitPayment(call.receive<PaymentSplitDTO>())
+                    paymentService.splitPayment(call.receive<PaymentSplitDTO>(), call.actorSubject())
                     call.respond(HttpStatusCode.NoContent)
                 }
 

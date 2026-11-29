@@ -2224,6 +2224,98 @@
         },
         "deprecated" : false
       }
+    },
+    "/devices" : {
+      "post" : {
+        "tags" : [ "Devices" ],
+        "description" : "Register the caller's device for push notifications",
+        "operationId" : "registerDevice",
+        "parameters" : [ ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterDeviceRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Registered",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      },
+      "delete" : {
+        "tags" : [ "Devices" ],
+        "description" : "Unregister the caller's device from push notifications",
+        "operationId" : "unregisterDevice",
+        "parameters" : [ ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnregisterDeviceRequest"
+              }
+            }
+          },
+          "required" : false
+        },
+        "responses" : {
+          "400" : {
+            "description" : "VALIDATION_FAILED, INVALID_PAYLOAD",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "204" : {
+            "description" : "Unregistered",
+            "headers" : { }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "headers" : { },
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "deprecated" : false
+      }
     }
   },
   "components" : {
@@ -3387,6 +3479,36 @@
         },
         "required" : [ "apartments", "overview" ],
         "title" : "ApartmentsStatisticsResponse"
+      },
+      "DevicePlatform" : {
+        "type" : "string",
+        "enum" : [ "ANDROID" ],
+        "title" : "DevicePlatform"
+      },
+      "RegisterDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "title" : "String"
+          },
+          "platform" : {
+            "$ref" : "#/components/schemas/DevicePlatform"
+          }
+        },
+        "required" : [ "platform", "token" ],
+        "title" : "RegisterDeviceRequest"
+      },
+      "UnregisterDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "title" : "String"
+          }
+        },
+        "required" : [ "token" ],
+        "title" : "UnregisterDeviceRequest"
       }
     },
     "examples" : { }

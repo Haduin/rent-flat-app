@@ -401,4 +401,11 @@
     <string name="contracts_history_terminated">Umowa zakończona</string>
     <string name="contracts_history_summary">%1$s · czynsz %2$s · kaucja %3$s</string>
     <string name="contracts_history_diff_label">"%1$s: "</string>
+
+    <string name="notifications_channel_payments">Wpłaty</string>
+    <string name="notifications_payment_title">Wpłata potwierdzona</string>
+    <!-- Tenant · amount – apartment or room, month. -->
+    <string name="notifications_payment_body">%1$s · %2$s – %3$s, %4$s</string>
+    <!-- Tenant · instalment (total) – apartment or room, month. -->
+    <string name="notifications_payment_split_body">%1$s · %2$s (całość %3$s) – %4$s, %5$s</string>
 </resources>

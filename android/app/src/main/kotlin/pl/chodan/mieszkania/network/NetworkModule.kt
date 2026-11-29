@@ -24,6 +24,7 @@ import kotlinx.serialization.json.Json
 import pl.chodan.mieszkania.BuildConfig
 import pl.chodan.mieszkania.api.apis.ApartmentsApi
 import pl.chodan.mieszkania.api.apis.ContractsApi
+import pl.chodan.mieszkania.api.apis.DevicesApi
 import pl.chodan.mieszkania.api.apis.ExpenseTemplatesApi
 import pl.chodan.mieszkania.api.apis.ExpensesApi
 import pl.chodan.mieszkania.api.apis.PaymentsApi
@@ -90,6 +91,11 @@ object NetworkModule {
     @Singleton
     fun provideContractsApi(httpClient: HttpClient): ContractsApi =
         ContractsApi(BuildConfig.API_BASE_URL, httpClient)
+
+    @Provides
+    @Singleton
+    fun provideDevicesApi(httpClient: HttpClient): DevicesApi =
+        DevicesApi(BuildConfig.API_BASE_URL, httpClient)
 
     @Provides
     @Singleton

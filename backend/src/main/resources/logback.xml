@@ -26,6 +26,7 @@
     </root>
     <logger name="org.eclipse.jetty" level="INFO"/>
     <logger name="io.netty" level="INFO"/>
-    <!-- Set to DEBUG to log executed SQL statements. -->
+    <!-- Set to DEBUG to log executed SQL statements.
+         Not in production: statements are logged with their arguments, device push tokens included. -->
     <logger name="Exposed" level="INFO"/>
 </configuration>

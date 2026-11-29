@@ -101,6 +101,9 @@ dependencies {
 
     implementation("org.jetbrains.exposed:exposed-core")
 
+    implementation("com.google.firebase:firebase-admin:9.12.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+
     integrationTestImplementation("org.testcontainers:postgresql:1.21.4")
     integrationTestImplementation("org.testcontainers:junit-jupiter:1.21.4")
     integrationTestImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")

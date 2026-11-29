@@ -23,6 +23,7 @@ model/
     routing/    — Ktor routes + OpenAPI annotations
   contract/
   expenses/
+  notifications/  (device registry, push sender and dispatcher)
   payments/
   persons/   (package currently spelled "perons" — known typo)
   room/
@@ -35,6 +36,8 @@ Cross-cutting concerns live outside the feature modules:
 - `Module.kt` — authentication (JWT/Keycloak), CORS, content negotiation/serialization, OpenAPI setup
 - `database/DatabaseProvider.kt` — connection/session management via Exposed
 - Koin `AppModule` — dependency injection wiring across services/repositories
+
+**Push notifications** (`model/notifications`): clients register FCM tokens with `POST`/`DELETE /devices` (table `flat.push_device`). After the transaction that marks a payment PAID returns, `PaymentService` publishes `PaymentConfirmed` to `NotificationDispatcher`, which asynchronously sends a data-only message to every device not owned by the actor (JWT `sub`) and prunes invalid tokens. `PushSender` is `FcmPushSender` (firebase-admin) when `FCM_CREDENTIALS_PATH` is set, otherwise `LoggingPushSender`. Delivery is best effort (no outbox or retries).
 
 **Migration in progress**: the codebase is mid-refactor (branch `dodawania-kosztow`) from a flat structure (`database/`, `routing/`, `services/`, a shared `Dto.kt`) to the feature-module layout described above. Apartment and Contract modules have already been migrated; Expenses/Payments/Room are following the same pattern.
 
@@ -64,6 +67,7 @@ templates/    — cost templates
 expenses/     — monthly costs (generate, add, confirm, edit, delete)
 payments/     — monthly payments (confirm, split, edit)
 contracts/    — contracts, forms and change history
+push/         — FCM messaging service, token registrar, display gate, notification text, pending deep link
 network/      — Ktor HttpClient (bearer Auth), apiCall/ApiResult + ServerError(code, details) mapping
 ui/           — theme, components kit, form kit (validators/field state), formatting (pl-PL), screen/form state helpers
 ```
@@ -71,6 +75,7 @@ ui/           — theme, components kit, form kit (validators/field state), form
 - The API client is generated at build time by openapi-generator (`kotlin`, library `multiplatform`) from the committed snapshot `android/openapi/openapi.json` and is never edited by hand.
 - Hilt wires the graph; ViewModels call the generated API through `apiCall`, which maps responses to `ApiResult` (backend `ApiError` messages or app copy).
 - Auth is an in-app password login: a Ktor token client calls Keycloak directly (`grant_type=password` as public client `mieszkanie_android`, `grant_type=refresh_token`, `POST .../logout`). Tokens are stored in DataStore, encrypted with an Android Keystore AES-GCM key, and the Ktor bearer plugin attaches and refreshes them. This is a debug-demo compromise (the app sees the password; no browser SSO or 2FA); a production build should return to a browser-based Authorization Code + PKCE flow.
+- Push (optional): FCM data messages are formatted on the device and shown only with a live session; a tap opens Wpłaty on the payment's month. The google-services plugin is applied, and push enabled (`BuildConfig.PUSH_ENABLED`), only when the gitignored `app/google-services.json` exists.
 - Debug only: cleartext is allowed only for `localhost` in `src/debug`, and the emulator reaches the local backend and Keycloak through `adb reverse` so the token issuer matches the one the backend expects.
 
 ## Data flow

@@ -19,3 +19,7 @@ keycloak:
   clientId: "$KEYCLOAK_CLIENT_ID:mieszkanie_client_id"
   realm: "$KEYCLOAK_REALM:mieszkanie_realm"
   tokenPath: protocol/openid-connect/token
+
+notifications:
+  fcm:
+    credentialsPath: "$FCM_CREDENTIALS_PATH:"

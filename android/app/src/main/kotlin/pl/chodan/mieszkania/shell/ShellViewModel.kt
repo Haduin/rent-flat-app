@@ -10,12 +10,23 @@ import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import java.time.YearMonth
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.chodan.mieszkania.auth.AuthRepository
+import pl.chodan.mieszkania.push.NotificationPermissionStore
+import pl.chodan.mieszkania.push.PendingDeepLinks
+import pl.chodan.mieszkania.push.PushEnabled
+import pl.chodan.mieszkania.push.PushRegistrar
+
+private val SESSION_CHECK_RETRY = 5.seconds
 
 /**
  * The shell's tabs and month. Scoped to the `Shell` root entry, so it survives rotation and a new login starts fresh
@@ -24,6 +35,10 @@ import pl.chodan.mieszkania.auth.AuthRepository
 @HiltViewModel
 class ShellViewModel @Inject constructor(
     private val authRepository: AuthRepository,
+    private val pushRegistrar: PushRegistrar,
+    private val pendingDeepLinks: PendingDeepLinks,
+    private val notificationPermissionStore: NotificationPermissionStore,
+    @PushEnabled pushEnabled: Boolean,
     clock: Clock,
 ) : ViewModel() {
 
@@ -32,6 +47,26 @@ class ShellViewModel @Inject constructor(
 
     private val mutableMonth = MutableStateFlow(YearMonth.now(clock))
     val month: StateFlow<YearMonth> = mutableMonth.asStateFlow()
+
+    private val mutableAskNotificationPermission = MutableStateFlow(false)
+
+    /** False until the stored flag has been read, and always without push. */
+    val askNotificationPermission: StateFlow<Boolean> = mutableAskNotificationPermission.asStateFlow()
+
+    init {
+        if (pushEnabled) {
+            viewModelScope.launch {
+                mutableAskNotificationPermission.value = !notificationPermissionStore.wasAsked()
+            }
+        }
+        viewModelScope.launch {
+            pendingDeepLinks.paymentsMonth.filterNotNull().collectLatest { month ->
+                showPayments(month)
+                // Consumed only under a valid session: an expired one ends this shell, and the next login's applies it.
+                if (isSessionValid()) pendingDeepLinks.consume()
+            }
+        }
+    }
 
     fun selectTab(tab: Tab) = mutableTabs.update { it.selectTab(tab) }
 
@@ -50,8 +85,34 @@ class ShellViewModel @Inject constructor(
         mutableMonth.value = month
     }
 
+    fun markNotificationPermissionAsked() {
+        mutableAskNotificationPermission.value = false
+        viewModelScope.launch { notificationPermissionStore.markAsked() }
+    }
+
     fun logout() {
-        viewModelScope.launch { authRepository.logout() }
+        // A link left pending belongs to the session the user is ending.
+        pendingDeepLinks.consume()
+        viewModelScope.launch { pushRegistrar.unregisterThenLogout() }
+    }
+
+    private fun showPayments(month: YearMonth) {
+        // Re-selecting the current tab would pop it to its root.
+        if (Tab.Payments != tabs.value.selectedTab) selectTab(Tab.Payments)
+        setMonth(month)
+    }
+
+    /** Asking for a token refreshes a stale one, which ends an expired session. Retries while it cannot tell (offline). */
+    private suspend fun isSessionValid(): Boolean {
+        while (true) {
+            try {
+                return null != authRepository.accessToken()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                delay(SESSION_CHECK_RETRY)
+            }
+        }
     }
 }
 

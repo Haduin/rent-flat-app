@@ -1,5 +1,6 @@
 package pl.chodan.mieszkania.auth
 
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -9,11 +10,15 @@ class FakeAuthRepository(initialSession: SessionState = SessionState.LoggedIn) :
 
     var restoreCalls = 0
         private set
+    /** What [restoreSession] reads from the store while the session is still unknown. */
+    var storedSession: SessionState = SessionState.LoggedIn
 
     /** Completed by a test that needs to observe the in-progress state; left null, login returns at once. */
     var loginGate: CompletableDeferred<Unit>? = null
     var loginResult: LoginOutcome = LoginOutcome.Success
     var accessTokenResult: String? = "access-token"
+    /** Set by a test to make [accessToken] fail as an offline token refresh does. */
+    var accessTokenFailure: IOException? = null
     var refreshAccessTokenResult: String? = "refreshed-token"
     val refreshCalls = mutableListOf<String?>()
 
@@ -25,6 +30,7 @@ class FakeAuthRepository(initialSession: SessionState = SessionState.LoggedIn) :
 
     override suspend fun restoreSession() {
         restoreCalls++
+        if (SessionState.Unknown == session.value) session.value = storedSession
     }
 
     override suspend fun login(username: String, password: String): LoginOutcome {
@@ -34,7 +40,10 @@ class FakeAuthRepository(initialSession: SessionState = SessionState.LoggedIn) :
         return loginResult
     }
 
-    override suspend fun accessToken(): String? = accessTokenResult
+    override suspend fun accessToken(): String? {
+        accessTokenFailure?.let { throw it }
+        return accessTokenResult
+    }
 
     override suspend fun refreshAccessToken(rejectedAccessToken: String?): String? {
         refreshCalls += rejectedAccessToken

@@ -82,7 +82,23 @@ class KeycloakAuthRepository @Inject constructor(
             endSession(expired = false)
             refreshToken
         } ?: return@withContext
-        // The application scope lets the server-side logout finish after the screen that requested it is gone.
+        revokeOnServer(refreshToken)
+    }
+
+    // The backend can reject a session Keycloak still holds, so the offline token is revoked here too.
+    override suspend fun expireSession() = withContext(NonCancellable) {
+        val refreshToken = mutex.withLock {
+            ensureLoaded()
+            if (mutableSession.value is SessionState.LoggedOut) return@withLock null
+            val refreshToken = tokens?.refreshToken
+            endSession(expired = true)
+            refreshToken
+        } ?: return@withContext
+        revokeOnServer(refreshToken)
+    }
+
+    /** Best effort. The application scope lets it finish after the screen that ended the session is gone. */
+    private fun revokeOnServer(refreshToken: String) {
         applicationScope.launch {
             try {
                 val status = tokenClient.logout(refreshToken)
@@ -92,15 +108,6 @@ class KeycloakAuthRepository @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "Server-side logout failed", e)
             }
-        }
-        Unit
-    }
-
-    override suspend fun expireSession() = withContext(NonCancellable) {
-        mutex.withLock {
-            ensureLoaded()
-            if (mutableSession.value is SessionState.LoggedOut) return@withLock
-            endSession(expired = true)
         }
     }
 

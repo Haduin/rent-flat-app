@@ -106,6 +106,8 @@ class KeycloakTokenClient(engine: HttpClientEngine) {
     private class OAuthError(val error: String? = null)
 
     private companion object {
-        const val SCOPE = "openid profile email"
+        // offline_access keeps the session past the realm's SSO idle timeout, so pushes can still be shown.
+        // A refresh keeps the granted scope, so only the password grant sends it.
+        const val SCOPE = "openid profile email offline_access"
     }
 }

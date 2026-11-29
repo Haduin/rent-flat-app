@@ -51,7 +51,7 @@ class KeycloakTokenClientTest {
         assertEquals("mieszkanie_android", form["client_id"])
         assertEquals("myuser", form["username"])
         assertEquals("pa ss&word", form["password"])
-        assertEquals("openid profile email", form["scope"])
+        assertEquals("openid profile email offline_access", form["scope"])
     }
 
     @Test

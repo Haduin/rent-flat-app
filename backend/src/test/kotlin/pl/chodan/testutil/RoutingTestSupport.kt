@@ -11,6 +11,8 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.module.Module
 import pl.chodan.allValidations
+import pl.chodan.context.KtorUserDetailsPrincipal
+import pl.chodan.context.UserDetails
 import pl.chodan.error.configureErrorHandling
 import java.util.Base64
 
@@ -22,7 +24,17 @@ import java.util.Base64
 fun Application.installTestAuthentication() {
     install(Authentication) {
         basic("auth-jwt") {
-            validate { UserIdPrincipal(it.name) }
+            validate {
+                KtorUserDetailsPrincipal(
+                    UserDetails(
+                        subject = "test-sub",
+                        username = it.name,
+                        email = null,
+                        roles = emptyList(),
+                        isAuthenticated = true,
+                    )
+                )
+            }
         }
     }
 }
