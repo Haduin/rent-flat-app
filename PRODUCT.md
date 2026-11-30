@@ -31,7 +31,8 @@ A personal tool built around one landlord's actual workflow, not a generic multi
 ## Capabilities and Constraints
 
 - Existing: CRUD for apartments, rooms, contracts, persons; income payment tracking with statuses; expense and expense-template management; dashboard statistics.
-- Planned, not built: notifications to tenants confirming a payment was received; a native mobile app (Android, Kotlin/Compose) as a separate client of the same backend.
+- Planned, not built: notifications to tenants confirming a payment was received.
+- Demo built (debug-only): a native mobile app (Android, Kotlin/Compose) as a separate client of the same backend, covering login, the apartments list and logout; see `android/README.md`.
 - Open: notification channel (email/SMS/other) is undecided.
 - Money and dates are Polish-locale (PLN, Polish date formats).
 

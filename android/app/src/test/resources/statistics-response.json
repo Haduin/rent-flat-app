@@ -1,0 +1,59 @@
+{
+  "overview": {
+    "totalApartments": 2,
+    "totalRooms": 5,
+    "totalOccupiedRooms": 3,
+    "totalFreeRooms": 2,
+    "overallOccupancyRatePercent": 60.0,
+    "totalActiveMonthlyRent": 4500.0,
+    "totalIncomeCollectedAllTime": 81000.0,
+    "currentMonthIncomeCollected": 3000.0,
+    "totalCostsAllTime": 24000.5,
+    "currentMonthCosts": 3250.75,
+    "unassignedCostsAllTime": 120.0,
+    "netResultCurrentMonth": -250.75,
+    "netResultAllTime": 56999.5
+  },
+  "apartments": [
+    {
+      "apartmentId": 1,
+      "apartmentName": "Chmielna",
+      "totalRooms": 3,
+      "occupiedRooms": 3,
+      "freeRooms": 0,
+      "occupancyRatePercent": 100.0,
+      "activeContractsCount": 3,
+      "totalContractsCount": 5,
+      "activeMonthlyRent": 4500.0,
+      "averageRentPerOccupiedRoom": 1500.0,
+      "averageRentAllContracts": 1400.0,
+      "totalIncomeCollected": 81000.0,
+      "currentMonthIncomeCollected": 3000.0,
+      "totalCosts": 20000.0,
+      "currentMonthCosts": 1200.0,
+      "averageMonthlyCost": 1100.0,
+      "netResultCurrentMonth": 1800.0,
+      "netResultAllTime": 61000.0
+    },
+    {
+      "apartmentId": 2,
+      "apartmentName": "Miedzynarodowa",
+      "totalRooms": 2,
+      "occupiedRooms": 0,
+      "freeRooms": 2,
+      "occupancyRatePercent": 0.0,
+      "activeContractsCount": 0,
+      "totalContractsCount": 1,
+      "activeMonthlyRent": 0.0,
+      "averageRentPerOccupiedRoom": 0.0,
+      "averageRentAllContracts": 1300.0,
+      "totalIncomeCollected": 0.0,
+      "currentMonthIncomeCollected": 0.0,
+      "totalCosts": 3880.5,
+      "currentMonthCosts": 2050.75,
+      "averageMonthlyCost": 970.0,
+      "netResultCurrentMonth": -2050.75,
+      "netResultAllTime": -3880.5
+    }
+  ]
+}

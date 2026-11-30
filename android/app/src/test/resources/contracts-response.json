@@ -1,0 +1,7 @@
+[
+  {"id": 1, "status": "ACTIVE", "expiringSoon": false, "alreadyExpired": false, "person": {"id": 1, "firstName": "Jan", "lastName": "Kowalski", "status": "ACTIVE"}, "room": {"id": 1, "number": "Pok 1", "apartment": "Chmielna"}, "startDate": "2026-01-01", "endDate": "2026-12-31", "amount": 1500.0, "deposit": 1500.0},
+  {"id": 2, "status": "ACTIVE", "expiringSoon": false, "alreadyExpired": false, "person": {"id": 2, "firstName": "Anna", "lastName": "", "status": "ACTIVE"}, "room": {"id": 2, "number": "Pok 2", "apartment": "Chmielna"}, "startDate": "2026-01-01", "endDate": "2026-12-31"},
+  {"id": 3, "status": "TERMINATED", "expiringSoon": false, "alreadyExpired": true, "person": {"id": 3, "firstName": "Ewa", "lastName": "Zielińska", "status": "INACTIVE"}, "room": {"id": 3, "number": "Pok 3", "apartment": "Chmielna"}, "amount": 900.0},
+  {"id": 4, "status": "ACTIVE", "expiringSoon": true, "alreadyExpired": false, "person": {"id": 4, "firstName": "Bez", "lastName": "Pokoju", "status": "ACTIVE"}, "amount": 700.0},
+  {"id": 5, "status": "ACTIVE", "expiringSoon": false, "alreadyExpired": false, "person": {"id": 5, "firstName": "Piotr", "lastName": "Nowak", "status": "ACTIVE"}, "room": {"id": 7, "number": "Pok 1-1", "apartment": "Miedzynarodowa"}, "amount": 2000.0}
+]

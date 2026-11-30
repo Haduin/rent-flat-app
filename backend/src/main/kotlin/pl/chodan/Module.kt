@@ -49,18 +49,19 @@ fun Application.configureModules() {
             }
             validate { credential ->
                 try {
+                    val subject: String? = credential.payload.subject
                     val username = credential.payload.getClaim("preferred_username").asString()
                     val email = credential.payload.getClaim("email")?.asString()
                     val roles = credential.payload.getClaim("realm_access")?.asMap()?.get("roles") as? List<String>
                         ?: emptyList()
 
-                    if (username != null) {
+                    if (null != subject && null != username) {
                         val userDetails = UserDetails(
-                            username = username, email = email, roles = roles, isAuthenticated = true
+                            subject = subject, username = username, email = email, roles = roles, isAuthenticated = true
                         )
                         KtorUserDetailsPrincipal(userDetails)
                     } else {
-                        logger.warn("Brak preferred_username w tokenie JWT dla '${credential.payload.subject}'")
+                        logger.warn("Brak sub lub preferred_username w tokenie JWT dla '$subject'")
                         null
                     }
                 } catch (e: Exception) {

@@ -2,7 +2,13 @@ package pl.chodan.config
 
 data class Config(
     val ktor: KtorConfig,
-    val keycloak: KeycloakConfig
+    val keycloak: KeycloakConfig,
+    val notifications: NotificationsConfig
+)
+
+data class NotificationsConfig(
+    /** Path to the Firebase service-account file; blank means pushes are only logged. */
+    val fcmCredentialsPath: String
 )
 
 data class KtorConfig(

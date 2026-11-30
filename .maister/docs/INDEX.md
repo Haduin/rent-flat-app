@@ -23,10 +23,10 @@ Located in `.maister/docs/project/`
 *Not initialized for this project.* Roadmap documentation was skipped during setup. If needed later, add it manually using the docs-manager skill.
 
 ### Tech Stack (`project/tech-stack.md`)
-Kotlin/Ktor + Exposed REST backend (Koin DI, PostgreSQL, Keycloak/JWT auth) paired with a React/TypeScript SPA frontend (Vite, PrimeReact, Tailwind, Redux Toolkit, React Query, OpenAPI-generated API client). Covers backend/frontend/infrastructure choices with rationale and known gaps (no CI/CD, integration-test-heavy coverage, incomplete production compose setup).
+Kotlin/Ktor + Exposed REST backend (Koin DI, PostgreSQL, Keycloak 26.8.2/JWT auth) paired with a React/TypeScript SPA frontend (Vite, PrimeReact, Tailwind, React Query, oidc-spa auth without Redux, OpenAPI-generated API client) and an Android client (debug and manually installed release builds; AGP 9.5.1, Kotlin 2.4.21, Jetpack Compose, Hilt, Navigation 3, Ktor 3.6.1 with an openapi-generator `multiplatform` client, in-app Keycloak password login, Keystore-encrypted DataStore), plus optional FCM push (backend firebase-admin enabled by `FCM_CREDENTIALS_PATH`; Android Firebase Messaging with a conditional google-services plugin). Covers backend/frontend/Android/infrastructure choices with rationale and known gaps (no CI/CD, integration-test-heavy coverage, incomplete production compose setup).
 
 ### Architecture (`project/architecture.md`)
-Two-tier web app: feature-modularized Ktor backend (`model/<feature>/{database,dto,service,routing}` following Routing → Service → Database) and a component-based React SPA mirroring backend feature boundaries, both fronted by Keycloak OIDC/JWT auth. Documents cross-cutting concerns (Application.kt, Module.kt, DatabaseProvider, Koin AppModule), the in-progress flat-to-feature-module migration on branch `dodawania-kosztow`, and known architectural gaps (no ADRs, no CI/CD, thin unit-test coverage).
+One REST backend with two clients: feature-modularized Ktor backend (`model/<feature>/{database,dto,service,routing}` following Routing → Service → Database), a component-based React SPA mirroring backend feature boundaries (oidc-spa auth, React Query, no Redux), and a native Android app (`android/`, Compose + Hilt + Navigation 3, generated Ktor client, in-app password login as a known compromise), all sharing one Keycloak OIDC/JWT issuer, with push notifications (`model/notifications`, `/devices` API, FCM, Android `push` package). Documents cross-cutting concerns (Application.kt, Module.kt, DatabaseProvider, Koin AppModule), the in-progress flat-to-feature-module migration on branch `dodawania-kosztow`, and known architectural gaps (no ADRs, no CI/CD, thin unit-test coverage).
 
 ---
 
@@ -40,7 +40,7 @@ Located in `.maister/docs/standards/global/`
 Clear user-facing error messages without leaking internals, fail-fast validation, typed exceptions, centralized error handling at boundaries, graceful degradation for non-critical failures, retry with exponential backoff, and resource cleanup in finally blocks.
 
 #### Validation (`standards/global/validation.md`)
-Server-side validation as the source of truth (client-side for UX only), early input checks, field-specific error messages, allowlists over blocklists, type/format/range checks, input sanitization against injection, business-rule validation, and consistent enforcement across all entry points.
+Server-side validation as the source of truth (client-side for UX only), early input checks, field-specific error messages, allowlists over blocklists, type/format/range checks, input sanitization against injection, business-rule validation, comparing/summing/subtracting PLN money amounts in integer grosze (`toGrosze`/`fromGrosze` from Android `ui/format/MoneyFormat.kt`, same rule on the web frontend) instead of raw floating-point `Double`/`number` to avoid drift in min/max/remaining checks, and consistent enforcement across all entry points.
 
 #### Development Conventions (`standards/global/conventions.md`)
 Predictable file/directory structure, up-to-date READMEs, clean version control (commit messages, feature branches, PR descriptions), environment variables for config/secrets, minimal/lean dependencies, consistent code review process, defined test coverage expectations, feature flags over long-lived branches, changelog maintenance, and avoiding speculative "just in case" code.
@@ -55,7 +55,7 @@ Prefer self-explanatory code over comments, comment sparingly and only where log
 Build only methods/classes/functions that are actually called, ensure every method has a caller or clear readability purpose, delete unused exploration artifacts, avoid future stubs and placeholder "for extensibility" code, skip speculative abstractions (factories/strategies/adapters) without immediate need, and review for unused code before committing.
 
 #### Release Process (`standards/global/release-process.md`)
-Semantic Versioning (MAJOR.MINOR.PATCH) for releases, a pre-release checklist (bump package.json version, check environment configuration/variables), and a shared Docker-based release pipeline for backend and frontend (build production artifact, build/tag/push a Docker image to Docker Hub under `haduin/mieszkania-backend` and `haduin/mieszkania-frontend`).
+Semantic Versioning (MAJOR.MINOR.PATCH) for releases, a pre-release checklist (bump package.json version, check environment configuration/variables), and a shared Docker-based release pipeline for backend and frontend (build production artifact, build/tag/push a Docker image to Docker Hub under `haduin/mieszkania-backend` and `haduin/mieszkania-frontend`); the Android release APK is built locally from the gitignored `android/release.properties` and installed manually.
 
 #### Tooling (`standards/global/tooling.md`)
 pnpm as the required frontend package manager (locked via pnpm-lock.yaml, no npm/yarn lockfiles), including in the Docker build stage which installs pnpm globally and runs a frozen-lockfile install.
@@ -87,6 +87,16 @@ Semantic HTML elements, full keyboard navigation with visible focus indicators, 
 
 #### Responsive Design (`standards/frontend/responsive.md`)
 Mobile-first layout with progressive enhancement, standard consistent breakpoints, fluid percentage-based layouts, relative units (rem/em) over fixed pixels, cross-device testing, touch-friendly tap targets (min 44x44px), mobile-optimized assets, readable typography across breakpoints, content-priority ordering on small screens, the new UI's fixed 520px/1024px/1440px breakpoints, `DataTableCard` tables stacking into cards at ≤1024px (`breakpoint` prop kept in sync with the `components.css` media query; one-line labels, wrapping right-aligned values, actions on their own row; no horizontal overflow at 360/900/1040/1280px), the whole stacked card layout defined in `components.css` with no reliance on PrimeReact's runtime-injected stack `<style>` (never created in production builds) and responsive table changes verified on a production build, 44×44px (`2.75rem`) row-action and paginator touch targets in stacked tables, and no mid-word breaking in table cells (`overflow-wrap: break-word` on cells, `white-space: nowrap` on headers, overriding the global `overflow-wrap: anywhere`).
+
+### Android Standards
+
+Located in `.maister/docs/standards/android/`
+
+#### Error Handling (`standards/android/error-handling.md`)
+Exhaustive `when (result)` over `ApiResult` naming every case (`is ApiResult.Success`, `ApiResult.SessionExpired`, `is ApiResult.Failure` over `NetworkError`/`ServerError`) with no catch-all `else`, so a new case is a compile error and smart casts stay (guarded branches like `is ApiResult.Failure if silent -> …` allowed, Kotlin ≥ 2.2); failure-only helpers (`failureDetail`, `failureMessage`, `submitFailure`, `errorKind`, `SubmittableForm.failed`, `ActionReporter` failure mappers) typed as `ApiResult.Failure` rather than any `ApiResult`; and session expiry always handled explicitly (`ApiResult.SessionExpired -> authRepository.expireSession()` or the `onSessionExpired` passed to `ScreenLoader`/`FormSubmitController`/`ActionReporter`), never via a null/`else` fallback.
+
+#### Compose Screens (`standards/android/compose-screens.md`)
+Screen/content split: `XxxScreen(viewModel, …)` only wires (collects StateFlows/event flows, `LifecycleResumeEffect`, `CollectUserMessages`, navigation events, form dialogs) while a stateless `XxxContent(state, callbacks…, modifier)` renders immutable state and is callable with sample state without Hilt (see `LoginScreen`/`LoginForm`, `ExpensesScreen`/`ExpensesContent`); no ViewModel passed below the screen (forms, sections, headers, field groups take state + typed callbacks and `onFieldBlur(field)`); up to 6 callbacks as plain parameters, more grouped in a public `data class XxxActions` built from bound function references so it compares equal across recompositions and content stays skippable; and reusable composables taking `modifier: Modifier = Modifier` applied first at a single root.
 
 ### Backend Standards
 

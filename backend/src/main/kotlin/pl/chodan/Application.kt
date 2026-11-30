@@ -3,6 +3,9 @@ package pl.chodan
 import io.ktor.server.application.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.requestvalidation.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
@@ -22,6 +25,13 @@ import pl.chodan.model.expenses.routing.configureExpenseRouting
 import pl.chodan.model.expenses.routing.configureExpenseTemplateRouting
 import pl.chodan.model.expenses.service.ExpenseService
 import pl.chodan.model.expenses.service.ExpenseTemplateService
+import pl.chodan.model.notifications.dto.notificationsValidation
+import pl.chodan.model.notifications.routing.configureDeviceRouting
+import pl.chodan.model.notifications.service.DeviceService
+import pl.chodan.model.notifications.service.FcmPushSender
+import pl.chodan.model.notifications.service.LoggingPushSender
+import pl.chodan.model.notifications.service.NotificationDispatcher
+import pl.chodan.model.notifications.service.PushSender
 import pl.chodan.model.payments.dto.paymentValidation
 import pl.chodan.model.payments.routing.configurePaymentRouting
 import pl.chodan.model.payments.service.PaymentService
@@ -43,6 +53,7 @@ fun RequestValidationConfig.allValidations() {
     paymentValidation()
     apartmentValidation()
     personValidation()
+    notificationsValidation()
 }
 
 fun Application.module() {
@@ -63,6 +74,7 @@ fun Application.module() {
     configureExpenseRouting()
     configureExpenseTemplateRouting()
     configureStatisticsRouting()
+    configureDeviceRouting()
     launchLatePaymentsJob()
 }
 
@@ -80,7 +92,14 @@ val appModule = { config: Config ->
         singleOf(::ExpenseService)
         singleOf(::ExpenseTemplateService)
         singleOf(::StatisticsService)
+        singleOf(::DeviceService)
 
+        // Notifications
+        single<PushSender> {
+            val credentialsPath = config.notifications.fcmCredentialsPath
+            if (credentialsPath.isBlank()) LoggingPushSender() else FcmPushSender(credentialsPath)
+        }
+        single { NotificationDispatcher(CoroutineScope(SupervisorJob() + Dispatchers.IO), get(), get()) }
     }
 }
 
@@ -106,6 +125,9 @@ fun createConfigFromYaml(environment: ApplicationEnvironment): Config {
             clientId = environment.config.property("keycloak.clientId").getString(),
             realm = environment.config.property("keycloak.realm").getString(),
             tokenPath = environment.config.property("keycloak.tokenPath").getString()
+        ),
+        notifications = NotificationsConfig(
+            fcmCredentialsPath = environment.config.property("notifications.fcm.credentialsPath").getString()
         )
     )
 }

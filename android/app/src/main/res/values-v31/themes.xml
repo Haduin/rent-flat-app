@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Mieszkania" parent="Base.Theme.Mieszkania">
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+    </style>
+</resources>

@@ -4,20 +4,28 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.exceptions.ExposedSQLException
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.koin.dsl.module
 import pl.chodan.database.Payment
 import pl.chodan.database.PaymentSplit
 import pl.chodan.database.PaymentStatus
+import pl.chodan.database.Room
 import pl.chodan.model.contract.database.Contract
 import pl.chodan.model.contract.database.ContractStatus
 import pl.chodan.model.contract.dto.NewContractDTO
 import pl.chodan.model.contract.service.ContractService
+import pl.chodan.model.notifications.dto.DevicePlatform
+import pl.chodan.model.notifications.service.DeviceService
+import pl.chodan.model.notifications.service.PushSender
 import pl.chodan.model.payments.dto.PaymentEdit
 import pl.chodan.model.payments.dto.PaymentSplitDTO
 import pl.chodan.model.payments.routing.PaymentSortableField
@@ -25,6 +33,7 @@ import pl.chodan.model.persons.dto.CreatedPersonDTO
 import pl.chodan.model.persons.dto.PaymentConfirmationDTO
 import pl.chodan.model.persons.service.PersonService
 import pl.chodan.routing.SortOrder
+import pl.chodan.testutil.awaitNotifications
 import pl.chodan.testutil.connectWithoutRetries
 import pl.chodan.testutil.cleanTables
 import pl.chodan.testutil.connectTestDatabase
@@ -37,6 +46,8 @@ import pl.chodan.testutil.stopTestKoin
 import pl.chodan.testutil.assertApiError
 import pl.chodan.testutil.runAgainstUncommittedCompetitor
 import java.time.LocalDate
+
+private const val ACTOR = "actor-sub"
 
 class PaymentServiceIntegrationTest {
 
@@ -216,7 +227,8 @@ class PaymentServiceIntegrationTest {
         val paymentId = database.insertPayment(contractId, scopeDate = "2026-08", amount = 1800.0)
 
         PaymentService().confirmPayment(
-            PaymentConfirmationDTO(paymentId = paymentId, paymentDate = "2026-08-10", payedAmount = 1800.0)
+            PaymentConfirmationDTO(paymentId = paymentId, paymentDate = "2026-08-10", payedAmount = 1800.0),
+            ACTOR
         )
 
         val payment = PaymentService().getAllPayments().single { it.id == paymentId }
@@ -230,7 +242,8 @@ class PaymentServiceIntegrationTest {
         val paymentId = database.insertPayment(contractId, scopeDate = "2026-08", amount = 1000.0)
 
         PaymentService().splitPayment(
-            PaymentSplitDTO(paymentId = paymentId, amount = 800.0, paymentDate = "2026-08-08")
+            PaymentSplitDTO(paymentId = paymentId, amount = 800.0, paymentDate = "2026-08-08"),
+            ACTOR
         )
 
         val payment = PaymentService().getAllPayments().single { it.id == paymentId }
@@ -246,7 +259,8 @@ class PaymentServiceIntegrationTest {
         database.insertPaymentSplit(paymentId, amount = 800.0, paymentDate = "2026-08-08")
 
         PaymentService().splitPayment(
-            PaymentSplitDTO(paymentId = paymentId, amount = 200.0, paymentDate = "2026-08-20")
+            PaymentSplitDTO(paymentId = paymentId, amount = 200.0, paymentDate = "2026-08-20"),
+            ACTOR
         )
 
         val payment = PaymentService().getAllPayments().single { it.id == paymentId }
@@ -262,7 +276,8 @@ class PaymentServiceIntegrationTest {
 
         assertApiError("PAYMENT_OVERPAID") {
             PaymentService().splitPayment(
-                PaymentSplitDTO(paymentId = paymentId, amount = 300.0, paymentDate = "2026-08-20")
+                PaymentSplitDTO(paymentId = paymentId, amount = 300.0, paymentDate = "2026-08-20"),
+                ACTOR
             )
         }
     }
@@ -271,11 +286,12 @@ class PaymentServiceIntegrationTest {
     fun `confirmPayment and splitPayment throw PAYMENT_NOT_FOUND for a missing payment`() {
         assertApiError("PAYMENT_NOT_FOUND") {
             PaymentService().confirmPayment(
-                PaymentConfirmationDTO(paymentId = 12345, paymentDate = "2026-08-10", payedAmount = 100.0)
+                PaymentConfirmationDTO(paymentId = 12345, paymentDate = "2026-08-10", payedAmount = 100.0),
+                ACTOR
             )
         }
         assertApiError("PAYMENT_NOT_FOUND") {
-            PaymentService().splitPayment(PaymentSplitDTO(paymentId = 12345, amount = 100.0, paymentDate = "2026-08-20"))
+            PaymentService().splitPayment(PaymentSplitDTO(paymentId = 12345, amount = 100.0, paymentDate = "2026-08-20"), ACTOR)
         }
     }
 
@@ -293,7 +309,8 @@ class PaymentServiceIntegrationTest {
 
         assertApiError("PAYMENT_NOT_SPLITTABLE") {
             PaymentService().splitPayment(
-                PaymentSplitDTO(paymentId = paymentId, amount = 100.0, paymentDate = "2026-08-20")
+                PaymentSplitDTO(paymentId = paymentId, amount = 100.0, paymentDate = "2026-08-20"),
+                ACTOR
             )
         }
     }
@@ -316,7 +333,7 @@ class PaymentServiceIntegrationTest {
         val paymentId = database.insertPayment(createContract(), "2026-08", status = PaymentStatus.PAID, payedDate = "2026-08-05")
 
         assertApiError("PAYMENT_NOT_CONFIRMABLE") {
-            PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 2000.0))
+            PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 2000.0), ACTOR)
         }
     }
 
@@ -326,7 +343,7 @@ class PaymentServiceIntegrationTest {
         database.insertPaymentSplit(paymentId, 800.0, "2026-08-05")
 
         assertApiError("PAYMENT_NOT_CONFIRMABLE") {
-            PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 1200.0))
+            PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 1200.0), ACTOR)
         }
     }
 
@@ -335,7 +352,7 @@ class PaymentServiceIntegrationTest {
         val paymentId = database.insertPayment(createContract(), "2026-08", amount = 2000.0)
 
         assertApiError("PAYMENT_OVERPAID") {
-            PaymentService().splitPayment(PaymentSplitDTO(paymentId, 2500.0, "2026-08-10"))
+            PaymentService().splitPayment(PaymentSplitDTO(paymentId, 2500.0, "2026-08-10"), ACTOR)
         }
     }
 
@@ -396,9 +413,111 @@ class PaymentServiceIntegrationTest {
                     it[paymentDate] = LocalDate.of(2026, 8, 5)
                 }
             },
-            service = { PaymentService().splitPayment(PaymentSplitDTO(paymentId, 600.0, "2026-08-10")) },
+            service = { PaymentService().splitPayment(PaymentSplitDTO(paymentId, 600.0, "2026-08-10"), ACTOR) },
         )
 
         assertEquals("PAYMENT_OVERPAID", (result.exceptionOrNull() as? PaymentError)?.code?.name, "$result")
+    }
+
+    @Test
+    fun `confirmPayment returns an event describing the tenant, place, month and amount`() = runBlocking {
+        val paymentId = database.insertPayment(createContract(), scopeDate = "2026-08", amount = 1800.0)
+
+        val event = PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-09-02", 1500.0), ACTOR)
+
+        assertEquals(
+            mapOf(
+                "type" to "PAYMENT_CONFIRMED",
+                "paymentId" to paymentId.toString(),
+                "tenantName" to "Jan Kowalski",
+                "amount" to "1500.00",
+                "apartmentName" to "Mieszkanie testowe",
+                "roomName" to "Pokój testowy",
+                "month" to "2026-08",
+            ),
+            event.data
+        )
+    }
+
+    @Test
+    fun `confirmPayment omits the apartment name for a room without an apartment`() = runBlocking {
+        val paymentId = database.insertPayment(createContract(), scopeDate = "2026-08")
+        transaction(database) { Room.update { it[apartmentId] = null } }
+
+        val event = PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 2000.0), ACTOR)
+
+        assertFalse("apartmentName" in event.data, "${event.data}")
+        assertEquals("Pokój testowy", event.data["roomName"])
+    }
+
+    @Test
+    fun `splitPayment returns an event only for the instalment that completes the payment`() = runBlocking {
+        val paymentId = database.insertPayment(createContract(), scopeDate = "2026-08", amount = 1000.0)
+
+        val partial = PaymentService().splitPayment(PaymentSplitDTO(paymentId, 600.0, "2026-08-05"), ACTOR)
+        val completing = PaymentService().splitPayment(PaymentSplitDTO(paymentId, 400.0, "2026-08-20"), ACTOR)
+
+        assertNull(partial)
+        assertEquals("1000.00", completing?.data?.get("amount"))
+        assertEquals("400.00", completing?.data?.get("instalmentAmount"))
+    }
+
+    @Test
+    fun `confirmPayment succeeds when the push sender throws`() = runBlocking {
+        var sendAttempts = 0
+        stopTestKoin()
+        startTestKoin(database, module {
+            single<PushSender> {
+                object : PushSender {
+                    override suspend fun send(tokens: List<String>, data: Map<String, String>): List<String> {
+                        sendAttempts++
+                        error("FCM niedostępne")
+                    }
+                }
+            }
+        })
+        DeviceService().register("other-sub", "other-token", DevicePlatform.ANDROID)
+        val paymentId = database.insertPayment(createContract(), scopeDate = "2026-08")
+
+        PaymentService().confirmPayment(PaymentConfirmationDTO(paymentId, "2026-08-10", 2000.0), ACTOR)
+        awaitNotifications()
+
+        assertEquals(1, sendAttempts)
+        assertEquals(PaymentStatus.PAID, PaymentService().getAllPayments().single().status)
+    }
+
+    @Test
+    fun `only a payment that becomes PAID is pushed, to every device except the actor's`() = runBlocking {
+        val sent = mutableListOf<Pair<List<String>, String?>>()
+        stopTestKoin()
+        startTestKoin(database, module {
+            single<PushSender> {
+                object : PushSender {
+                    override suspend fun send(tokens: List<String>, data: Map<String, String>): List<String> {
+                        sent += tokens to data["paymentId"]
+                        return emptyList()
+                    }
+                }
+            }
+        })
+        DeviceService().register(ACTOR, "actor-token", DevicePlatform.ANDROID)
+        DeviceService().register("other-sub", "other-token", DevicePlatform.ANDROID)
+        val contractId = createContract()
+        val confirmedId = database.insertPayment(contractId, scopeDate = "2026-07")
+        val splitId = database.insertPayment(contractId, scopeDate = "2026-08", amount = 1000.0)
+
+        PaymentService().splitPayment(PaymentSplitDTO(splitId, 600.0, "2026-08-05"), ACTOR)
+        awaitNotifications()
+        assertEquals(emptyList<Pair<List<String>, String?>>(), sent)
+
+        PaymentService().splitPayment(PaymentSplitDTO(splitId, 400.0, "2026-08-20"), ACTOR)
+        awaitNotifications()
+        PaymentService().confirmPayment(PaymentConfirmationDTO(confirmedId, "2026-07-10", 2000.0), ACTOR)
+        awaitNotifications()
+
+        assertEquals(
+            listOf(listOf("other-token") to splitId.toString(), listOf("other-token") to confirmedId.toString()),
+            sent
+        )
     }
 }

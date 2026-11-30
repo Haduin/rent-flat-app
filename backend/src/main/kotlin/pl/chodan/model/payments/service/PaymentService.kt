@@ -21,6 +21,8 @@ import pl.chodan.database.Room
 import pl.chodan.model.apartment.database.Apartment
 import pl.chodan.model.contract.database.Contract
 import pl.chodan.model.contract.dto.RawContract
+import pl.chodan.model.notifications.service.NotificationDispatcher
+import pl.chodan.model.notifications.service.PaymentConfirmed
 import pl.chodan.model.payments.dto.PaymentDTO
 import pl.chodan.model.payments.dto.PaymentEdit
 import pl.chodan.model.payments.dto.PaymentHistoryWithPersonDTO
@@ -39,6 +41,7 @@ import java.time.YearMonth
 
 class PaymentService : KoinComponent {
     private val databaseProvider by inject<DatabaseProviderContract>()
+    private val notificationDispatcher by inject<NotificationDispatcher>()
     private val logger = LoggerFactory.getLogger(PaymentService::class.java)
 
     suspend fun generateNewPaymentsForActiveContracts(yearMonth: String) = databaseProvider.dbQuery {
@@ -164,11 +167,7 @@ class PaymentService : KoinComponent {
                 .groupBy(PaymentSplit.paymentId)
                 .associate { it[PaymentSplit.paymentId] to (it[splitSum] ?: BigDecimal.ZERO) }
 
-            Payment
-                .join(Contract, JoinType.LEFT, Payment.contractId, Contract.id)
-                .join(Person, JoinType.LEFT, Contract.personId, Person.id)
-                .join(Room, JoinType.LEFT, Contract.roomId, Room.id)
-                .join(Apartment, JoinType.LEFT, Room.apartmentId, Apartment.id)
+            paymentsWithTenantAndRoom()
                 .selectAll()
                 .where { Payment.scopeDate eq month }
                 .orderBy(sortColumn, sortOrderExpression)
@@ -201,50 +200,57 @@ class PaymentService : KoinComponent {
 
         }
 
-    suspend fun confirmPayment(paymentDto: PaymentConfirmationDTO): Unit = databaseProvider.dbQuery {
-        val status = lockPayment(paymentDto.paymentId)[Payment.status]
-        if (PaymentStatus.PENDING != status && PaymentStatus.LATE != status) {
-            throw PaymentError.NotConfirmable(status)
-        }
-        Payment.update({ Payment.id eq paymentDto.paymentId }) {
-            it[Payment.status] = PaymentStatus.PAID
-            it[payedDate] = paymentDto.paymentDate.toLocalDateWithFullPattern()
-            it[amount] = BigDecimal.valueOf(paymentDto.payedAmount)
-        }
-    }
+    suspend fun confirmPayment(paymentDto: PaymentConfirmationDTO, actorSub: String): PaymentConfirmed =
+        databaseProvider.dbQuery {
+            val status = lockPayment(paymentDto.paymentId)[Payment.status]
+            if (PaymentStatus.PENDING != status && PaymentStatus.LATE != status) {
+                throw PaymentError.NotConfirmable(status)
+            }
+            Payment.update({ Payment.id eq paymentDto.paymentId }) {
+                it[Payment.status] = PaymentStatus.PAID
+                it[payedDate] = paymentDto.paymentDate.toLocalDateWithFullPattern()
+                it[amount] = BigDecimal.valueOf(paymentDto.payedAmount)
+            }
+            paymentConfirmed(paymentDto.paymentId)
+        }.also { notificationDispatcher.publish(it, actorSub) }
 
-    suspend fun splitPayment(paymentSplitDto: PaymentSplitDTO) = databaseProvider.dbQuery {
-        val payment = lockPayment(paymentSplitDto.paymentId)
+    /** Returns the confirmation event only for the instalment that completes the payment. */
+    suspend fun splitPayment(paymentSplitDto: PaymentSplitDTO, actorSub: String): PaymentConfirmed? =
+        databaseProvider.dbQuery {
+            val payment = lockPayment(paymentSplitDto.paymentId)
 
-        val status = payment[Payment.status]
-        if (PaymentStatus.PAID == status || PaymentStatus.CANCELLED == status) {
-            throw PaymentError.NotSplittable(status)
-        }
+            val status = payment[Payment.status]
+            if (PaymentStatus.PAID == status || PaymentStatus.CANCELLED == status) {
+                throw PaymentError.NotSplittable(status)
+            }
 
-        val dueAmount = payment[Payment.amount]
-        val alreadyPaid = paidInInstalments(paymentSplitDto.paymentId)
+            val dueAmount = payment[Payment.amount]
+            val alreadyPaid = paidInInstalments(paymentSplitDto.paymentId)
 
-        val remaining = dueAmount - alreadyPaid
-        if (BigDecimal.valueOf(paymentSplitDto.amount) > remaining) {
-            throw PaymentError.Overpaid(remaining)
-        }
+            val remaining = dueAmount - alreadyPaid
+            if (BigDecimal.valueOf(paymentSplitDto.amount) > remaining) {
+                throw PaymentError.Overpaid(remaining)
+            }
 
-        val paymentDate = paymentSplitDto.paymentDate.toLocalDateWithFullPattern()
+            val paymentDate = paymentSplitDto.paymentDate.toLocalDateWithFullPattern()
 
-        PaymentSplit.insert {
-            it[PaymentSplit.paymentId] = paymentSplitDto.paymentId
-            it[PaymentSplit.amount] = BigDecimal.valueOf(paymentSplitDto.amount)
-            it[PaymentSplit.paymentDate] = paymentDate
-        }
+            val instalment = BigDecimal.valueOf(paymentSplitDto.amount)
 
-        val totalPaid = alreadyPaid + BigDecimal.valueOf(paymentSplitDto.amount)
-        val isFullyPaid = totalPaid >= dueAmount
+            PaymentSplit.insert {
+                it[PaymentSplit.paymentId] = paymentSplitDto.paymentId
+                it[PaymentSplit.amount] = instalment
+                it[PaymentSplit.paymentDate] = paymentDate
+            }
 
-        Payment.update({ Payment.id eq paymentSplitDto.paymentId }) {
-            it[Payment.status] = if (isFullyPaid) PaymentStatus.PAID else PaymentStatus.PARTIALLY_PAID
-            it[Payment.payedDate] = paymentDate
-        }
-    }
+            val totalPaid = alreadyPaid + instalment
+            val isFullyPaid = totalPaid >= dueAmount
+
+            Payment.update({ Payment.id eq paymentSplitDto.paymentId }) {
+                it[Payment.status] = if (isFullyPaid) PaymentStatus.PAID else PaymentStatus.PARTIALLY_PAID
+                it[Payment.payedDate] = paymentDate
+            }
+            if (isFullyPaid) paymentConfirmed(paymentSplitDto.paymentId, instalment) else null
+        }?.also { notificationDispatcher.publish(it, actorSub) }
 
     suspend fun getPaymentSplits(paymentId: Int): List<PaymentSplitEntryDTO> = databaseProvider.dbQuery {
         if (Payment.selectAll().where { Payment.id eq paymentId }.empty()) throw PaymentError.NotFound(paymentId)
@@ -280,6 +286,26 @@ class PaymentService : KoinComponent {
         Payment.update({ (Payment.id inList lateIds) and (Payment.status eq PaymentStatus.PENDING) }) {
             it[status] = PaymentStatus.LATE
         }
+    }
+
+    private fun paymentsWithTenantAndRoom() = Payment
+        .join(Contract, JoinType.LEFT, Payment.contractId, Contract.id)
+        .join(Person, JoinType.LEFT, Contract.personId, Person.id)
+        .join(Room, JoinType.LEFT, Contract.roomId, Room.id)
+        .join(Apartment, JoinType.LEFT, Room.apartmentId, Apartment.id)
+
+    /** Reads the event from the stored row, so call it after the payment has been updated. */
+    private fun paymentConfirmed(paymentId: Int, instalmentAmount: BigDecimal? = null): PaymentConfirmed {
+        val row = paymentsWithTenantAndRoom().selectAll().where { Payment.id eq paymentId }.single()
+        return PaymentConfirmed(
+            paymentId = paymentId,
+            tenantName = "${row[Person.firstName]} ${row[Person.lastName]}",
+            amount = row[Payment.amount],
+            instalmentAmount = instalmentAmount,
+            apartmentName = row.getOrNull(Apartment.name),
+            roomName = row[Room.name],
+            month = row[Payment.scopeDate],
+        )
     }
 
     private fun paidInInstalments(paymentId: Int): BigDecimal =
